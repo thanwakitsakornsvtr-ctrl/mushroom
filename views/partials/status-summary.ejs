@@ -13,6 +13,8 @@
     co2DangerAt: co2DangerAt,
     mister: plugView.brief(_byDevice.mister, nowMs, plugStaleSeconds)
   });
+  var tCond = sum.tempCond || { badge: 'unknown', label: 'ไม่มีข้อมูล' };
+  var hCond = sum.humidCond || { badge: 'unknown', label: 'ไม่มีข้อมูล' };
 %>
 <%# role="status" ประกาศเฉพาะตอนข้อความเปลี่ยน (JS ตั้งข้อความเมื่อต่างจากเดิมเท่านั้น); ไอคอนสลับด้วย CSS ตาม class summary--ok/warn/alert %>
 <div id="status-summary" class="summary summary--<%= sum.tone %>" role="status">
@@ -21,8 +23,18 @@
     <svg class="icon summary__icon-warn"><use href="#i-warn"/></svg>
     <svg class="icon summary__icon-alert"><use href="#i-alert"/></svg>
   </div>
-  <div>
+  <div class="summary__body">
     <p class="summary__title" data-role="title"><%= sum.title %></p>
     <p class="summary__text"  data-role="text"><%= sum.text %></p>
+    <div class="summary__conditions" aria-label="สถานะอุณหภูมิและความชื้นสัมพัทธ์ของโรงเรือน">
+      <span class="summary__cond-pill">
+        <span class="summary__cond-label">อุณหภูมิ:</span>
+        <strong class="status-badge status-badge--<%= tCond.badge %>" data-role="temp-condition"><%= tCond.label %></strong>
+      </span>
+      <span class="summary__cond-pill">
+        <span class="summary__cond-label">ความชื้นสัมพัทธ์:</span>
+        <strong class="status-badge status-badge--<%= hCond.badge %>" data-role="humidity-condition"><%= hCond.label %></strong>
+      </span>
+    </div>
   </div>
 </div>

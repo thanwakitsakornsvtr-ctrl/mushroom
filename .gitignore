@@ -42,3 +42,6 @@ Desktop.ini
 *.bak
 *.orig
 *.rej
+
+# Local ESP32 simulator script (manual dev testing only; production uses real ESP32)
+scripts/simulate-esp32.js

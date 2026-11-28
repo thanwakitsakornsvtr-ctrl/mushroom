@@ -6,6 +6,10 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
+    "simulate": "node scripts/simulate-esp32.js",
+    "simulate:good": "node scripts/simulate-esp32.js --mode=good",
+    "simulate:misting": "node scripts/simulate-esp32.js --mode=misting",
+    "simulate:hot": "node scripts/simulate-esp32.js --mode=hot",
     "test": "node --test test/*.test.js"
   },
   "engines": {

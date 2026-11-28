@@ -43,4 +43,31 @@ const renderDashboard = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { renderDashboard };
+const renderMonitoring = asyncHandler(async (req, res) => {
+  const latest = sensorService.getLatestWithStatus();
+  const recent = sensorService.getRecent(10);
+  const plugs = systemService.getPlugs();
+  const decisions = systemService.getRecentDecisions(24, 10);
+
+  res.render('monitoring', {
+    title: 'Monitoring & คู่มือแก้ไขปัญหา (สำหรับช่าง)',
+    description: 'หน้าตรวจสอบสถานะเชิงเทคนิคและแนวทางดำเนินการเมื่อเกิดเหตุผิดปกติในระบบโรงเห็ด',
+    canonicalPath: '/monitoring',
+    robots: 'noindex, nofollow',
+    activePage: 'monitoring',
+    latest,
+    recent,
+    thresholds,
+    plugs,
+    plugView,
+    labels,
+    logic: controlLogic,
+    nowMs: Date.now(),
+    plugStaleSeconds: config.plugStaleSeconds,
+    deviceOfflineSeconds: config.deviceOfflineSeconds,
+    decisions,
+    co2DangerAt: controlLogic.co2DangerAtOrAbove,
+  });
+});
+
+module.exports = { renderDashboard, renderMonitoring };

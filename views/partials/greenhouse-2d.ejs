@@ -1,0 +1,266 @@
+<%
+  // greenhouse-2d.ejs — โมเดลจำลองโรงเรือนเห็ด Digital Twin (ขนาด 2×2 เมตร) ตามสถาปัตยกรรม Scene Graph 4 โมดูล:
+  //   Greenhouse
+  //   ├── Structure (Floor, Walls, Roof, Frame)
+  //   ├── Mushroom Racks (Left Rack, Right Rack, Mushroom Bags)
+  //   ├── Equipment (Mist Nozzles, Sensors)
+  //   └── Environment (Temperature Layer, Humidity Mist, Lighting)
+  // คู่กับปรอทวัดอุณหภูมิแบบกายภาพ 3 มิติ (Physical 3D Glass Thermometer) ด้านขวา
+  var hasH = humidity !== null && humidity !== undefined && !isNaN(humidity);
+  var hasT = temperature !== null && temperature !== undefined && !isNaN(temperature);
+  var hText = hasH ? labels.value('humidity', humidity) : '—';
+  var tText = hasT ? labels.value('temperature', temperature) : '—';
+
+  var mist = labels.mistDensity(humidity, stale, hasH);
+  var therm = labels.thermometerLevel(temperature, stale, hasT);
+  var isMisting = Boolean(locals.misterOn) && !stale;
+%>
+<section class="panel greenhouse-panel" id="greenhouse-2d" aria-labelledby="gh-2d-heading">
+  <div class="panel__header greenhouse-panel__header">
+    <div>
+      <h2 class="panel__title" id="gh-2d-heading">ภาพจำลองภายในโรงเรือน</h2>
+      <p class="panel__subtitle">จำลองความหนาแน่นของความชื้นในโถงทางเดิน อุปกรณ์ภายใน และระดับปรอทวัดอุณหภูมิตามสภาพจริง (เลื่อนเมาส์เพื่อดูมิติความลึก)</p>
+    </div>
+    <div class="gh-scale-tags" aria-hidden="true">
+      <span class="gh-scale-tag">ขนาดโรงเรือน 2.0 × 2.0 ม.</span>
+      <span class="gh-scale-tag">ชั้นเห็ดซ้าย–ขวาสูง 1.2 ม.</span>
+    </div>
+  </div>
+
+  <div class="gh-twin">
+    <!-- ══════════════════════════════════════════════════════════════════════
+         ฝั่งซ้าย: Greenhouse 3D Digital Twin Scene Graph
+         (Structure · Mushroom Racks · Equipment · Environment)
+         ══════════════════════════════════════════════════════════════════════ -->
+    <div class="gh-scene gh-scene--<%= mist.level %> gh-temp-tint--<%= therm.zone %><% if (isMisting) { %> is-misting<% } %>"
+         data-role="gh-scene"
+         data-humidity="<%= hasH ? humidity : '' %>"
+         data-temperature="<%= hasT ? temperature : '' %>"
+         data-misting="<%= isMisting ? 'true' : 'false' %>"
+         data-stale="<%= stale ? 'true' : 'false' %>"
+         style="--mist-opacity: <%= mist.opacity %>;">
+
+      <!-- 1 & 2. Photorealistic 3D Render Backdrop (Structure + 1.2m Mushroom Racks Left/Right + Central Soil Walkway) -->
+      <div class="gh-backdrop-wrap" data-role="gh-parallax-bg">
+        <img class="gh-backdrop-img"
+             src="/img/greenhouse-backdrop.jpg?v=<%= assetVersion %>"
+             alt="ภาพจำลอง 3 มิติภายในโรงเรือนเห็ดนางฟ้าขนาด 2 คูณ 2 เมตร ทางเดินดินตรงกลาง ชั้นวางก้อนเห็ดซ้ายขวาสูง 1.2 เมตร"
+             loading="eager" />
+      </div>
+
+      <!-- 3. Scene Graph Interactive SVG Layer (Structure Guides · Racks Depth · Equipment · Environment Lighting) -->
+      <svg class="gh-svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="gh-god-ray" x1="0.5" y1="0" x2="0.5" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+            <stop offset="55%" stop-color="#E2F4F8" stop-opacity="0.09"/>
+            <stop offset="100%" stop-color="#E2F4F8" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="gh-mist-volumetric" cx="50%" cy="55%" r="58%">
+            <stop offset="0%" stop-color="var(--gh-mist-core, #DCF7E8)" stop-opacity="0.72"/>
+            <stop offset="52%" stop-color="var(--gh-mist-mid, #99DFC1)" stop-opacity="0.40"/>
+            <stop offset="100%" stop-color="var(--gh-mist-edge, #4BA88D)" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gh-nozzle-spray" x1="0.5" y1="0" x2="0.5" y2="1">
+            <stop offset="0%" stop-color="#E6FAFC" stop-opacity="0.92"/>
+            <stop offset="45%" stop-color="#B8F0F8" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#80DEEA" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 1. STRUCTURE (Floor · Walls · Roof · Frame spatial guides) -->
+        <g id="gh-structure">
+          <g id="gh-roof"></g>
+          <g id="gh-frame"></g>
+          <g id="gh-walls"></g>
+          <g id="gh-floor">
+            <!-- เส้นมิติทางเดินกลาง 0.8 ม. (Perspective Floor Grid บางๆ) -->
+            <path d="M 340 295 L 250 450 M 460 295 L 550 450" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" stroke-dasharray="5 5"/>
+          </g>
+        </g>
+
+        <!-- 2. MUSHROOM RACKS (Left Rack 1.2m · Right Rack 1.2m · Mushroom Bags) -->
+        <g id="gh-mushroom-racks">
+          <g id="gh-left-rack">
+            <!-- เส้นสเกลวัดความสูงชั้นเห็ดซ้าย 1.2 เมตร -->
+            <line x1="28" y1="108" x2="28" y2="412" stroke="rgba(255,255,255,0.75)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="20" y1="108" x2="36" y2="108" stroke="#FFFFFF" stroke-width="2"/>
+            <line x1="20" y1="412" x2="36" y2="412" stroke="#FFFFFF" stroke-width="2"/>
+            <rect x="12" y="246" width="76" height="24" rx="6" fill="rgba(16, 22, 19, 0.82)" stroke="rgba(255,255,255,0.32)" stroke-width="1"/>
+            <text x="50" y="262" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">สูง 1.2 ม.</text>
+          </g>
+          <g id="gh-right-rack">
+            <!-- เส้นสเกลวัดความสูงชั้นเห็ดขวา 1.2 เมตร -->
+            <line x1="772" y1="108" x2="772" y2="412" stroke="rgba(255,255,255,0.75)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="764" y1="108" x2="780" y2="108" stroke="#FFFFFF" stroke-width="2"/>
+            <line x1="764" y1="412" x2="780" y2="412" stroke="#FFFFFF" stroke-width="2"/>
+          </g>
+        </g>
+
+        <!-- 3. EQUIPMENT (Mist Nozzles · Sensors) -->
+        <g id="gh-equipment">
+          <!-- 3.1 Mist Nozzles (หัวพ่นหมอกคู่ด้านบนเพดาน ตรงกับตำแหน่งท่อในภาพ 3D) -->
+          <g id="gh-mist-nozzles">
+            <g transform="translate(378, 36)">
+              <circle cx="0" cy="0" r="4" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1"/>
+              <polygon class="gh-nozzle-cone" points="0,4 -75,180 75,180" fill="url(#gh-nozzle-spray)"/>
+            </g>
+            <g transform="translate(424, 36)">
+              <circle cx="0" cy="0" r="4" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1"/>
+              <polygon class="gh-nozzle-cone" points="0,4 -75,180 75,180" fill="url(#gh-nozzle-spray)"/>
+            </g>
+          </g>
+
+          <!-- 3.2 Sensors (โพรบวัดความชื้นและอุณหภูมิแบบ Industrial Louvre Shield ติดตั้งที่เสาไม้ชั้นเห็ดฝั่งขวา ระดับความสูงเห็ด 1.2 ม.) -->
+          <g id="gh-sensors" transform="translate(566, 178)">
+            <!-- สายเคเบิลเดินเลียบเสาไม้ลงมาจากคานบน -->
+            <path d="M 10 -105 L 10 -24 Q 10 -16 2 -16 L 0 -16" fill="none" stroke="#1E262B" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- ขายึดติดกับเสาไม้ชั้นวางเห็ด (Mounting Bracket) -->
+            <rect x="6" y="-8" width="10" height="5" rx="1.5" fill="#37474F" stroke="#1C262B" stroke-width="0.8"/>
+            <rect x="6" y="14" width="10" height="5" rx="1.5" fill="#37474F" stroke="#1C262B" stroke-width="0.8"/>
+            <!-- กล่องตัวส่งสัญญาณกันน้ำ (Transmitter Box) -->
+            <rect x="-11" y="-15" width="22" height="19" rx="3.5" fill="#ECEFF1" stroke="#37474F" stroke-width="1.3"/>
+            <rect x="-7" y="-11" width="14" height="6" rx="1.5" fill="#263238"/>
+            <!-- ไฟสถานะ LED บนตัวกล่องเซนเซอร์ -->
+            <circle class="gh-sensor-led" data-role="gh-sensor-led" cx="0" cy="-1.5" r="2.2" fill="<%= stale ? '#EF4444' : '#10B981' %>"/>
+            <!-- โพรบครีบระบายอากาศกันน้ำ ( radiation / Humidity Louvered Filter Shield ) -->
+            <g transform="translate(0, 4)">
+              <rect x="-8" y="0" width="16" height="4" rx="2" fill="#CFD8DC" stroke="#455A64" stroke-width="0.9"/>
+              <rect x="-8" y="4.5" width="16" height="4" rx="2" fill="#CFD8DC" stroke="#455A64" stroke-width="0.9"/>
+              <rect x="-8" y="9" width="16" height="4" rx="2" fill="#CFD8DC" stroke="#455A64" stroke-width="0.9"/>
+              <rect x="-7" y="13.5" width="14" height="4" rx="2" fill="#B0BEC5" stroke="#455A64" stroke-width="0.9"/>
+              <!-- หัววัดสแตนเลสด้านล่างสุด -->
+              <path d="M -4 17.5 L 4 17.5 L 2.5 23 L -2.5 23 Z" fill="#78909C" stroke="#37474F" stroke-width="0.8"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- 4. ENVIRONMENT (Lighting · Volumetric Mist Overlay) -->
+        <g id="gh-environment">
+          <g id="gh-lighting" pointer-events="none">
+            <polygon points="310,0 395,0 480,450 210,450" fill="url(#gh-god-ray)"/>
+            <polygon points="405,0 490,0 590,450 320,450" fill="url(#gh-god-ray)" opacity="0.8"/>
+          </g>
+          <g id="gh-humidity-mist-svg" class="gh-mist-svg" style="opacity: var(--mist-opacity, 0.5);" pointer-events="none">
+            <ellipse cx="400" cy="255" rx="340" ry="165" fill="url(#gh-mist-volumetric)"/>
+            <ellipse cx="270" cy="320" rx="240" ry="110" fill="url(#gh-mist-volumetric)"/>
+            <ellipse cx="530" cy="320" rx="240" ry="110" fill="url(#gh-mist-volumetric)"/>
+          </g>
+        </g>
+      </svg>
+
+      <!-- 4.3 HTML5 Canvas 3D Volumetric Mist & Micro-Droplets Particle Engine -->
+      <canvas id="gh-mist-canvas" class="gh-mist-canvas" aria-hidden="true"></canvas>
+
+      <!-- 4.4 Temperature Ambient Overlay -->
+      <div class="gh-temp-layer" aria-hidden="true"></div>
+
+      <!-- ป้ายสถานะอุปกรณ์มุมบนซ้าย -->
+      <div class="gh-equip-pills" aria-hidden="true">
+        <span class="gh-equip-pill<% if (isMisting) { %> gh-equip-pill--active<% } %>" data-role="gh-nozzle-pill">
+          <span class="gh-equip-pill__dot"></span>
+          <span data-role="gh-nozzle-text"><%= isMisting ? 'หัวพ่นหมอก: กำลังพ่นน้ำ' : 'หัวพ่นหมอก: ปิดพัก' %></span>
+        </span>
+      </div>
+
+      <!-- ป้ายค่าความชื้นลอยอยู่ในโมเดลโรงเรือน (Sleek Translucent Glass HUD — ไม่บังมุมมองทางเดินกลาง) -->
+      <div class="gh-floating-humidity gh-floating-humidity--<%= mist.badge %>" data-role="gh-humidity-hud">
+        <div class="gh-floating-humidity__icon" aria-hidden="true">
+          <svg class="icon"><use href="#i-drop"/></svg>
+        </div>
+        <div class="gh-floating-humidity__main">
+          <span class="gh-floating-humidity__title">ความชื้นในโรงเรือน</span>
+          <div class="gh-floating-humidity__reading">
+            <span class="gh-floating-humidity__value" data-role="gh-humidity-value"><%= hText %></span>
+            <span class="gh-floating-humidity__unit">%</span>
+          </div>
+        </div>
+        <span class="status-badge status-badge--<%= mist.badge %>" data-role="gh-humidity-badge"><%= mist.label %></span>
+      </div>
+
+      <div class="gh-floor-caption" aria-hidden="true">
+        <span>ชั้นก้อนเห็ดซ้าย (สูง 1.2 ม.)</span>
+        <span>ทางเดินดินตรงกลาง</span>
+        <span>ชั้นก้อนเห็ดขวา (สูง 1.2 ม.)</span>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         ฝั่งขวา: ปรอทวัดอุณหภูมิแบบกายภาพ 3 มิติ (Physical 3D Glass Thermometer)
+         ══════════════════════════════════════════════════════════════════════ -->
+    <aside class="gh-thermo gh-thermo--<%= therm.zone %>" data-role="gh-thermo" aria-label="ปรอทวัดอุณหภูมิโรงเรือน">
+      <div class="gh-thermo__head">
+        <span class="gh-thermo__title">อุณหภูมิโรงเรือน</span>
+        <div class="gh-thermo__reading">
+          <span class="gh-thermo__value" data-role="gh-temp-value"><%= tText %></span>
+          <span class="gh-thermo__unit">°C</span>
+        </div>
+        <span class="status-badge status-badge--<%= therm.badge %>" data-role="gh-temp-badge"><%= therm.label %></span>
+      </div>
+
+      <div class="gh-thermo__body">
+        <!-- แป้นปรอททรงเหลี่ยมติดผนัง (Rectangular Wall Thermometer — เฉพาะ °C, ไม่มีเส้นสีซ้ำด้านข้าง) -->
+        <div class="gh-thermo__plate" aria-hidden="true">
+          <span class="gh-thermo__hole"></span>
+          <span class="gh-thermo__c-unit">°C</span>
+
+          <div class="gh-thermo__board">
+            <!-- สเกลตัวเลข °C และขีดวัดระดับซ้ายมือ -->
+            <div class="gh-thermo__scale">
+              <span class="gh-thermo__tick">40</span>
+              <span class="gh-thermo__tick">30</span>
+              <span class="gh-thermo__tick gh-thermo__tick--ideal">26</span>
+              <span class="gh-thermo__tick gh-thermo__tick--ideal">22</span>
+              <span class="gh-thermo__tick">15</span>
+            </div>
+
+            <!-- ขีดสเกลละเอียดบนแป้น -->
+            <div class="gh-thermo__ticks-col"></div>
+
+            <!-- ตัวหลอดแก้วปรอทและกระเปาะด้านล่าง (ใช้สีโซนสถานะแบบเดิม) -->
+            <div class="gh-thermo__instrument">
+              <div class="gh-thermo__tube-outer">
+                <div class="gh-thermo__tube-inner">
+                  <div class="gh-thermo__zone-bg"></div>
+                  <div class="gh-thermo__mercury"
+                       data-role="gh-thermo-fill"
+                       style="height: <%= therm.fillPct %>%;"></div>
+                  <div class="gh-thermo__glass-shine"></div>
+                </div>
+                <div class="gh-thermo__pointer"
+                     data-role="gh-thermo-pointer"
+                     style="bottom: <%= therm.fillPct %>%;">
+                  <span class="gh-thermo__pointer-tip"></span>
+                </div>
+              </div>
+              <div class="gh-thermo__bulb-outer">
+                <div class="gh-thermo__bulb-inner">
+                  <span class="gh-thermo__bulb-shine"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ── Minimal Legend: คำอธิบายสีสถานะและช่วงค่าใต้โมเดลโรงเรือน ── -->
+  <div class="gh-legend" aria-label="คำอธิบายสีสถานะและช่วงค่าของโรงเรือน">
+    <div class="gh-legend__group">
+      <span class="gh-legend__label">ความชื้นสัมพัทธ์:</span>
+      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--good"></i><strong>ชื้นดี</strong> <em>80–95%</em></span>
+      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--warn"></i><strong>อากาศแห้ง</strong> <em>75–79.9%</em></span>
+      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--danger"></i><strong>แห้งเกินไป</strong> <em>&lt;75%</em></span>
+      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--cold"></i><strong>ชื้นเกินไป</strong> <em>&gt;95%</em></span>
+    </div>
+    <span class="gh-legend__sep" aria-hidden="true"></span>
+    <div class="gh-legend__group">
+      <span class="gh-legend__label">อุณหภูมิ:</span>
+      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--cold"></i><strong>เย็นเกินไป</strong> <em>&lt;22°C</em></span>
+      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--good"></i><strong>เย็น / อุ่น (เหมาะสม)</strong> <em>22–28.9°C</em></span>
+      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--warn"></i><strong>ร้อน</strong> <em>29–30°C</em></span>
+      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--danger"></i><strong>ร้อนเกินไป</strong> <em>&gt;30°C</em></span>
+    </div>
+  </div>
+</section>

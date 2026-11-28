@@ -29,9 +29,9 @@
 
   var STATUS = { normal: 'ปกติ', high: 'สูงกว่าเกณฑ์', low: 'ต่ำกว่าเกณฑ์', unknown: 'ไม่มีข้อมูล', stale: 'ข้อมูลเก่า' };
   var METRIC_STATUS = {
-    co2: { normal: 'ปกติ', high: 'สูงกว่าเกณฑ์' },
-    temperature: { normal: 'ปกติ', high: 'ร้อนเกิน', low: 'เย็นเกิน' },
-    humidity: { normal: 'ปกติ', high: 'ชื้นเกิน', low: 'อากาศแห้ง' },
+    co2: { normal: 'อากาศดี', high: 'อากาศเริ่มอับ' },
+    temperature: { normal: 'ปกติ', high: 'ร้อนเกินไป', low: 'เย็นเกินไป' },
+    humidity: { normal: 'ชื้นดี', high: 'ชื้นเกินไป', low: 'อากาศแห้ง' },
   };
 
   function baseMetric(metric) {
@@ -40,10 +40,77 @@
     return metric;
   }
 
-  function metricStatus(metric, status, stale, hasValue) {
+  /* ── สถานะสภาพอากาศที่สื่อสารกับคนเพาะเห็ด (อุณหภูมิ + ความชื้นสัมพัทธ์) ──
+     temperature: เย็นเกินไป (<22) · เย็น (22–25.9) · อุ่น (26–28.9) · ร้อน (29–30) · ร้อนเกินไป (>30)
+     humidity:    อากาศแห้ง (<75)  · เริ่มแห้ง (75–79.9) · ชื้นดี (80–95) · ชื้นเกินไป (>95) */
+  function tempCondition(v, stale, hasValue) {
+    var has = hasValue !== undefined ? hasValue : (v !== null && v !== undefined && !isNaN(v));
+    if (!has) return { code: 'unknown', badge: 'unknown', label: STATUS.unknown };
+    if (stale) return { code: 'stale', badge: 'unknown', label: STATUS.stale };
+    var n = Number(v);
+    if (n < 22) return { code: 'too_cold', badge: 'low', label: 'เย็นเกินไป' };
+    if (n < 26) return { code: 'cool', badge: 'normal', label: 'เย็น' };
+    if (n < 29) return { code: 'warm', badge: 'normal', label: 'อุ่น' };
+    if (n <= 30) return { code: 'hot', badge: 'high', label: 'ร้อน' };
+    return { code: 'too_hot', badge: 'high', label: 'ร้อนเกินไป' };
+  }
+
+  function humidityCondition(v, stale, hasValue) {
+    var has = hasValue !== undefined ? hasValue : (v !== null && v !== undefined && !isNaN(v));
+    if (!has) return { code: 'unknown', badge: 'unknown', label: STATUS.unknown };
+    if (stale) return { code: 'stale', badge: 'unknown', label: STATUS.stale };
+    var n = Number(v);
+    if (n < 75) return { code: 'too_dry', badge: 'high', label: 'แห้งเกินไป' };
+    if (n < 80) return { code: 'dry', badge: 'high', label: 'อากาศแห้ง' };
+    if (n <= 95) return { code: 'good', badge: 'normal', label: 'ชื้นดี' };
+    return { code: 'too_wet', badge: 'low', label: 'ชื้นเกินไป' };
+  }
+
+  /* ── โมเดล 2D โรงเรือน: ความหนาแน่นของความชื้นในอากาศ (Mist Density) ──
+     คำนวณความทึบหมอก (opacity 0.06–0.90) และโทนสีจากค่าความชื้นหลัก (SHT40) */
+  function mistDensity(v, stale, hasValue) {
+    var cond = humidityCondition(v, stale, hasValue);
+    if (cond.code === 'unknown' || cond.code === 'stale') {
+      return { opacity: 0.14, level: 'unknown', badge: cond.badge, label: cond.label };
+    }
+    var n = Math.min(100, Math.max(40, Number(v)));
+    // แปลงช่วง 50%..100% เป็นความหนาแน่นหมอก 0.10..0.90
+    var norm = Math.min(1, Math.max(0, (n - 50) / 50));
+    var opacity = Math.round((0.10 + norm * 0.78) * 100) / 100;
+    return {
+      opacity: opacity,
+      level: cond.code, // too_dry | dry | good | too_wet
+      badge: cond.badge,
+      label: cond.label,
+    };
+  }
+
+  /* ── ปรอทวัดอุณหภูมิแบบกายภาพ (Physical Thermometer 15–40 °C) ──
+     คำนวณความสูงของเส้นปรอท (fillPct 6–100%) และโทนสีที่สอดคล้องกับสถานะเห็ด */
+  function thermometerLevel(v, stale, hasValue) {
+    var cond = tempCondition(v, stale, hasValue);
+    if (cond.code === 'unknown' || cond.code === 'stale') {
+      return { fillPct: 12, zone: 'unknown', badge: cond.badge, label: cond.label };
+    }
+    var n = Number(v);
+    var rawPct = ((n - 15) / (40 - 15)) * 100;
+    var fillPct = Math.min(100, Math.max(6, Math.round(rawPct * 10) / 10));
+    return {
+      fillPct: fillPct,
+      zone: cond.code, // too_cold | cool | warm | hot | too_hot
+      badge: cond.badge,
+      label: cond.label,
+    };
+  }
+
+  function metricStatus(metric, status, stale, hasValue, rawValue) {
     if (!hasValue) return STATUS.unknown;
     if (stale) return STATUS.stale;
     var key = baseMetric(metric);
+    if (rawValue !== undefined && rawValue !== null && !isNaN(rawValue)) {
+      if (key === 'temperature') return tempCondition(rawValue, false, true).label;
+      if (key === 'humidity') return humidityCondition(rawValue, false, true).label;
+    }
     return (METRIC_STATUS[key] || {})[status] || STATUS[status] || STATUS.unknown;
   }
 
@@ -148,26 +215,51 @@
   /* ── ป้ายสรุปสถานะโรงเรือน (ประโยคเดียวบนสุดของหน้า) ───────────────
      o = { hasData, stale, staleSeconds, values, status, co2DangerAt, mister }
      mister = { on, known, unreachable } จาก PlugView.brief()
-     คืน { tone: 'ok' | 'warn' | 'alert', title, text } */
+     คืน { tone: 'ok' | 'warn' | 'alert', title, text, tempCond, humidCond }
+     *หมายเหตุ: หน้าหลักสำหรับเกษตรกรจะแสดงแค่ว่าเป็นเหตุการณ์อะไร ไม่สั่งว่าให้ทำอะไร (คู่มือแก้ปัญหาอยู่ที่หน้า /monitoring)* */
   var DEVICE = { mister: 'เครื่องพ่นน้ำ' };
-  var CHECK_POWER = 'ตรวจไฟและอินเทอร์เน็ตของกล่องควบคุม';
+
+  function effectiveValues(values) {
+    var v = values || {};
+    var hasShtTemp = v.sht40Temperature !== null && v.sht40Temperature !== undefined && !isNaN(v.sht40Temperature);
+    var hasShtHumid = v.sht40Humidity !== null && v.sht40Humidity !== undefined && !isNaN(v.sht40Humidity);
+    return {
+      temperature: hasShtTemp ? v.sht40Temperature : v.temperature,
+      humidity: hasShtHumid ? v.sht40Humidity : v.humidity,
+      co2: v.co2,
+    };
+  }
 
   function summary(o) {
+    var effVal = effectiveValues(o.values);
+    var tCond = tempCondition(effVal.temperature, o.stale || !o.hasData);
+    var hCond = humidityCondition(effVal.humidity, o.stale || !o.hasData);
+
     if (o.connected === false) {
       return {
         tone: 'warn',
         title: 'หน้าเว็บขาดการเชื่อมต่อ',
-        text: (o.hasData ? 'แสดงข้อมูลล่าสุดที่ได้รับ · ' : '') + 'กำลังลองเชื่อมต่อใหม่อัตโนมัติ',
+        text: o.hasData ? 'แสดงข้อมูลล่าสุดที่ได้รับ' : 'ยังไม่มีข้อมูลจากโรงเรือน',
+        tempCond: tCond,
+        humidCond: hCond,
       };
     }
     if (!o.hasData) {
-      return { tone: 'alert', title: 'ยังไม่มีข้อมูลจากโรงเรือน', text: CHECK_POWER };
+      return {
+        tone: 'alert',
+        title: 'ยังไม่มีข้อมูลจากโรงเรือน',
+        text: 'รอรับข้อมูลจากระบบ',
+        tempCond: tCond,
+        humidCond: hCond,
+      };
     }
     if (o.stale) {
       return {
         tone: 'alert',
         title: 'ขาดการติดต่อจากโรงเรือน ' + duration(o.staleSeconds),
-        text: 'ตัวเลขด้านล่างเป็นค่าเก่า · ' + CHECK_POWER,
+        text: 'ตัวเลขด้านล่างเป็นค่าเก่าล่าสุดที่ได้รับ',
+        tempCond: tCond,
+        humidCond: hCond,
       };
     }
 
@@ -178,20 +270,16 @@
     var problems = [];
     var actions = [];
     var tone = 'ok';
-    var needVent = false;
-    var needMister = false;
-    var unhandled = false;
-    var co2Danger = s.co2 === 'high' && o.values.co2 >= o.co2DangerAt;
+    var co2Danger = s.co2 === 'high' && o.values && o.values.co2 >= o.co2DangerAt;
 
     if (s.co2 === 'high') {
       problems.push(co2Danger ? 'CO₂ สูงระดับแจ้งเตือน' : 'CO₂ สูงกว่าเกณฑ์');
-      needVent = true;
       if (co2Danger) tone = 'alert';
     }
-    if (effTemp === 'high') { problems.push('ร้อนเกินไป'); needVent = true; }
-    if (effTemp === 'low') { problems.push('เย็นเกินไป'); unhandled = true; }
-    if (effHumidity === 'low') { problems.push('อากาศแห้ง'); needMister = true; }
-    if (effHumidity === 'high') { problems.push('ชื้นเกินไป'); unhandled = true; }
+    if (effTemp === 'high') { problems.push('ร้อนเกินไป'); }
+    if (effTemp === 'low') { problems.push('เย็นเกินไป'); }
+    if (effHumidity === 'low') { problems.push(hCond.label || 'อากาศแห้ง'); }
+    if (effHumidity === 'high') { problems.push('ชื้นเกินไป'); }
 
     ['mister'].forEach(function (key) {
       var p = o[key] || {};
@@ -205,9 +293,6 @@
         actions.push('ปลั๊ก' + DEVICE[key] + (p.on ? 'เปิดอยู่' : 'ปิดอยู่'));
       }
     });
-    if (needVent) actions.push('ควรตรวจการระบายอากาศ');
-    if (needMister) actions.push('ควรตรวจเครื่องพ่นน้ำ');
-    if (unhandled) actions.push('ควรตรวจสภาพโรงเรือน');
 
     if ([s.co2, effTemp, effHumidity].some(function (st) {
       return ['normal', 'low', 'high'].indexOf(st) === -1;
@@ -218,13 +303,21 @@
     if (problems.length === 0) {
       return {
         tone: tone,
-        title: 'สภาพโรงเรือนปกติ',
+        title: 'สภาพโรงเรือนเหมาะกับเห็ด (' + tCond.label + ' · ' + hCond.label + ')',
         text: actions.join(' · '),
+        tempCond: tCond,
+        humidCond: hCond,
       };
     }
 
     if (tone === 'ok') tone = 'warn';
-    return { tone: tone, title: problems.join(' · '), text: actions.join(' · ') };
+    return {
+      tone: tone,
+      title: problems.join(' · '),
+      text: actions.join(' · '),
+      tempCond: tCond,
+      humidCond: hCond,
+    };
   }
 
   return {
@@ -232,6 +325,11 @@
     REASON: REASON,
     TARGET: TARGET,
     STATUS: STATUS,
+    tempCondition: tempCondition,
+    humidityCondition: humidityCondition,
+    mistDensity: mistDensity,
+    thermometerLevel: thermometerLevel,
+    effectiveValues: effectiveValues,
     metricStatus: metricStatus,
     connection: connection,
     value: value,

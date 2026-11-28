@@ -12,21 +12,28 @@ const normal = {
   mister: { known: true, on: false },
 };
 
-test('missing data is distinct from an old measurement', () => {
+test('missing data is distinct from an old measurement and reports mushroom-friendly condition labels', () => {
   assert.equal(labels.metricStatus('temperature', 'unknown', true, false), 'ไม่มีข้อมูล');
   assert.equal(labels.metricStatus('temperature', 'normal', true, true), 'ข้อมูลเก่า');
-  assert.equal(labels.metricStatus('temperature', 'high', false, true), 'ร้อนเกิน');
-  assert.equal(labels.metricStatus('humidity', 'low', false, true), 'อากาศแห้ง');
+  assert.equal(labels.metricStatus('temperature', 'high', false, true, 32), 'ร้อนเกินไป');
+  assert.equal(labels.metricStatus('temperature', 'normal', false, true, 29.5), 'ร้อน');
+  assert.equal(labels.metricStatus('temperature', 'normal', false, true, 27), 'อุ่น');
+  assert.equal(labels.metricStatus('temperature', 'normal', false, true, 24), 'เย็น');
+  assert.equal(labels.metricStatus('temperature', 'low', false, true, 19), 'เย็นเกินไป');
+  assert.equal(labels.metricStatus('humidity', 'low', false, true, 78), 'อากาศแห้ง');
+  assert.equal(labels.metricStatus('humidity', 'normal', false, true, 85), 'ชื้นดี');
 });
 
-test('normal readings with an unknown plug still request attention', () => {
+test('normal readings with an unknown plug still request attention without prescribing technical actions', () => {
   const result = labels.summary({ ...normal, mister: { known: false } });
   assert.equal(result.tone, 'warn');
   assert.match(result.text, /ไม่ทราบสถานะปลั๊กเครื่องพ่นน้ำ/);
-  assert.doesNotMatch(result.text, /ปลั๊กพัดลม|ไม่ต้องทำอะไร|กำลังเปิด/);
+  assert.doesNotMatch(result.text, /ปลั๊กพัดลม|ไม่ต้องทำอะไร|กำลังเปิด|ควรตรวจ/);
+  assert.equal(result.tempCond.label, 'อุ่น');
+  assert.equal(result.humidCond.label, 'ชื้นดี');
 });
 
-test('warnings describe reported plug state without promising a future action', () => {
+test('warnings describe what happened and reported plug state without prescribing what to do', () => {
   const result = labels.summary({
     ...normal,
     values: { ...normal.values, co2: 1600 },
@@ -35,8 +42,7 @@ test('warnings describe reported plug state without promising a future action', 
   assert.equal(result.tone, 'alert');
   assert.match(result.title, /ระดับแจ้งเตือน/);
   assert.match(result.text, /ปลั๊กเครื่องพ่นน้ำปิดอยู่/);
-  assert.match(result.text, /ตรวจการระบายอากาศ/);
-  assert.doesNotMatch(result.text, /ปลั๊กพัดลม|ระบบจะเปิด|กำลังเปิด|งดพ่น/);
+  assert.doesNotMatch(result.text, /ควรตรวจ|ตรวจไฟ|ปลั๊กพัดลม|ระบบจะเปิด|กำลังเปิด|งดพ่น/);
 });
 
 test('browser connection failure never claims that the greenhouse device is offline', () => {
@@ -58,19 +64,38 @@ test('incomplete sensor status cannot produce an all-clear summary', () => {
 test('summary prefers SHT40 humidity/temperature status for control alerts when present', () => {
   const result = labels.summary({
     ...normal,
+    values: { ...normal.values, sht40Temperature: 27, sht40Humidity: 76 },
     sht40Status: { temperature: 'normal', humidity: 'low' },
   });
   assert.equal(result.tone, 'warn');
   assert.match(result.title, /อากาศแห้ง/);
-  assert.match(result.text, /ควรตรวจเครื่องพ่นน้ำ/);
+  assert.doesNotMatch(result.text, /ควรตรวจ/);
 });
 
-test('plug reports identify the power outlet and keep technical errors out of instructions', () => {
+test('plug reports identify the power outlet and omit troubleshooting instructions on main view', () => {
   const now = Date.now();
   const plug = { state: 'on', reachable: true, reportedAt: new Date(now).toISOString(), changedAt: new Date(now).toISOString() };
   assert.equal(plugView.describe(plug, now, 90).text, 'ปลั๊กเปิดอยู่');
   const failed = plugView.describe({ ...plug, reachable: false, error: 'ETIMEDOUT' }, now, 90);
-  assert.match(failed.error, /ตรวจไฟ/);
-  assert.doesNotMatch(failed.error, /ETIMEDOUT/);
+  assert.equal(failed.text, 'ติดต่อไม่ได้');
+  assert.equal(failed.error, null);
   assert.equal(plugView.brief(plug, now + 91000, 90).known, false);
+});
+
+test('2D greenhouse mistDensity and physical thermometerLevel align with mushroom condition states', () => {
+  const dryMist = labels.mistDensity(70, false, true);
+  const goodMist = labels.mistDensity(88, false, true);
+  const wetMist = labels.mistDensity(97, false, true);
+  assert.equal(dryMist.level, 'too_dry');
+  assert.equal(goodMist.level, 'good');
+  assert.equal(wetMist.level, 'too_wet');
+  assert.ok(dryMist.opacity < goodMist.opacity && goodMist.opacity < wetMist.opacity);
+
+  const coldTherm = labels.thermometerLevel(19, false, true);
+  const goodTherm = labels.thermometerLevel(26.5, false, true);
+  const hotTherm = labels.thermometerLevel(33, false, true);
+  assert.equal(coldTherm.zone, 'too_cold');
+  assert.equal(goodTherm.zone, 'warm');
+  assert.equal(hotTherm.zone, 'too_hot');
+  assert.ok(coldTherm.fillPct < goodTherm.fillPct && goodTherm.fillPct < hotTherm.fillPct);
 });

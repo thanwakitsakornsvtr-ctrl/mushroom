@@ -10,6 +10,7 @@ logs
 backups
 test
 deploy
+scripts
 *.log
 coverage
 .nyc_output

@@ -130,6 +130,27 @@ test('plug reports persist mister device state and appear on the dashboard', asy
   const html = await page.text();
   assert.match(html, /ปลั๊กเปิดอยู่/);
   assert.doesNotMatch(html, /id="plug-fan"/);
+  assert.match(html, /href="\/monitoring"/);
+  assert.doesNotMatch(html, /I2C 0x44/);
+  assert.match(html, /id="greenhouse-2d"/);
+  assert.match(html, /greenhouse-backdrop\.jpg/);
+  assert.match(html, /id="gh-structure"/);
+  assert.match(html, /id="gh-mushroom-racks"/);
+  assert.match(html, /id="gh-equipment"/);
+  assert.match(html, /id="gh-environment"/);
+  assert.match(html, /id="gh-mist-canvas"/);
+  assert.match(html, /data-role="gh-humidity-value"/);
+  assert.match(html, /data-role="gh-thermo-fill"/);
+  assert.match(html, /data-role="gh-thermo-pointer"/);
+
+  const backdropRes = await fetch(base + '/img/greenhouse-backdrop.jpg');
+  assert.equal(backdropRes.status, 200);
+
+  const monPage = await fetch(base + '/monitoring');
+  assert.equal(monPage.status, 200);
+  const monHtml = await monPage.text();
+  assert.match(monHtml, /คู่มือการดำเนินการเมื่อเกิดเหตุผิดปกติ/);
+  assert.match(monHtml, /SHT40/);
 });
 
 test('SSE streams uncompressed plug updates using the existing event names and payload', { timeout: 5000 }, async (t) => {

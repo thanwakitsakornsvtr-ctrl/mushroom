@@ -41,7 +41,7 @@
         badge: 'high',
         text: 'ติดต่อไม่ได้',
         meta: 'ตรวจล่าสุด ' + Labels.relativeTime(plug.reportedAt, nowMs) + (lastKnownText ? ' · ' + lastKnownText : ''),
-        error: 'ตรวจไฟและ Wi-Fi ของปลั๊ก',
+        error: null,
       };
     }
 

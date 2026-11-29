@@ -1830,12 +1830,13 @@ a { color: var(--color-forest-text); }
   align-items: center;
   justify-content: center;
   gap: 5px;
+  padding-right: 10px;
 }
 
 /* สเกลตัวเลขซ้ายมือของหลอดปรอท */
 .gh-thermo__scale {
   position: relative;
-  height: 170px;
+  height: 176px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1844,7 +1845,8 @@ a { color: var(--color-forest-text); }
   font-size: 0.78rem;
   font-weight: 800;
   color: var(--color-text);
-  padding-bottom: 30px;
+  padding-bottom: 31px;
+  line-height: 1;
 }
 
 .gh-thermo__tick--ideal {
@@ -1854,22 +1856,22 @@ a { color: var(--color-forest-text); }
 /* ขีดสเกลละเอียดบนแป้น (ระหว่างตัวเลขกับหลอดแก้ว เหมือนปรอทติดผนังจริง) */
 .gh-thermo__ticks-col {
   width: 8px;
-  height: 140px;
-  margin-bottom: 30px;
+  height: 145px;
+  margin-bottom: 31px;
   background-image:
     repeating-linear-gradient(
       to bottom,
       #1C140E 0px,
       #1C140E 1.8px,
       transparent 1.8px,
-      transparent 34.5px
+      transparent 35.8px
     ),
     repeating-linear-gradient(
       to bottom,
       rgba(28, 20, 14, 0.55) 0px,
       rgba(28, 20, 14, 0.55) 1px,
       transparent 1px,
-      transparent 6.9px
+      transparent 7.16px
     );
   background-size: 8px 100%, 5px 100%;
   background-position: right top, right top;
@@ -2114,10 +2116,12 @@ a { color: var(--color-forest-text); }
     padding: 14px var(--space-2);
   }
   .gh-thermo__head {
+    width: auto;
     border-bottom: none;
     padding-bottom: 0;
   }
   .gh-thermo__body {
+    width: auto;
     flex: 0 0 auto;
   }
 }

@@ -151,6 +151,11 @@ test('plug reports persist mister device state and appear on the dashboard', asy
   const monHtml = await monPage.text();
   assert.match(monHtml, /คู่มือการดำเนินการเมื่อเกิดเหตุผิดปกติ/);
   assert.match(monHtml, /SHT40/);
+  assert.match(monHtml, /id="mon-logic-details"/);
+  assert.match(monHtml, /id="mon-runbook-details"/);
+  assert.match(monHtml, /id="mon-raw-details"/);
+  assert.match(monHtml, /id="mon-decisions-details"/);
+  assert.match(monHtml, /\/js\/collapsible\.js/);
 });
 
 test('SSE streams uncompressed plug updates using the existing event names and payload', { timeout: 5000 }, async (t) => {

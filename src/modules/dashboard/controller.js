@@ -70,4 +70,20 @@ const renderMonitoring = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { renderDashboard, renderMonitoring };
+const renderLearn = asyncHandler(async (req, res) => {
+  const latest = sensorService.getLatestWithStatus();
+
+  res.render('learn', {
+    title: 'ความรู้เรื่องเห็ดนางฟ้า',
+    description: 'คู่มือเข้าใจง่ายสำหรับเกษตรกร: อุณหภูมิ ความชื้น และอากาศ CO₂ มีผลต่อการเติบโตของเห็ดนางฟ้าอย่างไร พร้อมวิธีสังเกตอาการ',
+    canonicalPath: '/learn',
+    activePage: 'learn',
+    latest,
+    thresholds,
+    logic: controlLogic,
+    labels,
+    nowMs: Date.now(),
+  });
+});
+
+module.exports = { renderDashboard, renderLearn, renderMonitoring };

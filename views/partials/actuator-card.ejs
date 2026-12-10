@@ -7,7 +7,6 @@
 %>
 <article class="actuator-card" id="plug-<%= plug.device %>" data-device="<%= plug.device %>">
   <div class="actuator-card__header">
-    <span class="actuator-card__icon" aria-hidden="true"><svg class="icon"><use href="#<%= iconId %>"/></svg></span>
     <span class="status-dot status-dot--<%= view.online ? 'online' : 'offline' %>" data-role="dot" aria-hidden="true"></span>
     <p class="actuator-card__label"><%= deviceLabel %></p>
     <span class="status-badge status-badge--<%= view.badge %>" data-role="state"><%= view.text %></span>

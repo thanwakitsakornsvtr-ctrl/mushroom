@@ -27,8 +27,9 @@ test('GET / renders a complete single-page dashboard', async () => {
   assert.match(body, /rel="canonical" href="https:\/\/example\.test\/"/);
   assert.match(body, /class="skip-link" href="#main-content"/);
   assert.doesNotMatch(body, /แดชบอร์ด|ตำนานกราฟ|เรียลไทม์/);
-  assert.doesNotMatch(body, /href="\/dashboard"|href="\/about"|href="\/logic"/);
-  assert.doesNotMatch(body, /<nav[\s>]/);
+  assert.match(body, /href="\/learn"/);
+  assert.match(body, /href="\/monitoring"/);
+  assert.match(body, /<nav class="site-nav"/);
   assert.doesNotMatch(body, /fonts\.googleapis\.com/);
   assert.match(body, /class="rules-strip"/);
   assert.match(body, /id="history-chart"/);
@@ -37,7 +38,7 @@ test('GET / renders a complete single-page dashboard', async () => {
   assert.doesNotMatch(body, /class="site-footer__col"|class="site-footer__copy"/);
 });
 
-for (const oldPath of ['/about', '/logic', '/dashboard', '/how-it-works']) {
+for (const oldPath of ['/about', '/dashboard']) {
   test(`${oldPath} redirects permanently to home`, async () => {
     const { res } = await get(oldPath);
     assert.equal(res.status, 301);
@@ -45,14 +46,29 @@ for (const oldPath of ['/about', '/logic', '/dashboard', '/how-it-works']) {
   });
 }
 
+for (const learnAlias of ['/logic', '/how-it-works']) {
+  test(`${learnAlias} redirects permanently to /learn`, async () => {
+    const { res } = await get(learnAlias);
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get('location'), '/learn');
+  });
+}
+
+test('GET /learn renders the mushroom learning guide for villagers', async () => {
+  const { res, body } = await get('/learn');
+  assert.equal(res.status, 200);
+  assert.match(body, /ความรู้เรื่องเห็ดนางฟ้าและสภาพอากาศ/);
+  assert.match(body, /22 – 30 °C/);
+  assert.match(body, /80 – 95 %/);
+  assert.match(body, /1,000 ppm/);
+});
+
 test('home opens the greenhouse view and explains when there are no readings', async () => {
   const { body } = await get('/');
   assert.match(body, /<h1[^>]*>สภาพโรงเรือน<\/h1>/);
   assert.match(body, /rel="canonical" href="https:\/\/example\.test\/"/);
   assert.match(body, /ยังไม่มีข้อมูลจากโรงเรือน/);
-  assert.equal((body.match(/data-role="status">ไม่มีข้อมูล/g) || []).length, 5);
-  assert.match(body, /เซนเซอร์ควบคุม · SHT40/);
-  assert.match(body, /เซนเซอร์วัด CO₂ · SCD40/);
+  assert.equal((body.match(/data-role="status">ไม่มีข้อมูล/g) || []).length, 3);
   assert.match(body, /src="\/js\/dashboard\.client\.js/);
   assert.doesNotMatch(body, /src="\/js\/nav-status\.client\.js/);
 });
@@ -96,10 +112,9 @@ test('home shows the latest reading immediately after it is posted', async () =>
   assert.equal(post.status, 201);
   const { body } = await get('/');
   assert.match(body, /id="connection-label">ออนไลน์</);
-  assert.match(body, /data-role="value">27\.5/);
-  assert.match(body, /data-role="value">800/);
   assert.match(body, /data-role="value">26\.2/);
   assert.match(body, /data-role="value">87\.4/);
+  assert.match(body, /data-role="value">800/);
   assert.match(body, /ไม่ทราบสถานะปลั๊กเครื่องพ่นน้ำ/);
   assert.doesNotMatch(body, /ปลั๊กพัดลม|id="plug-fan"|ไม่ต้องทำอะไร/);
   assert.match(body, /id="chart-summary"/);
@@ -113,7 +128,7 @@ test('home labels old readings without presenting them as current conditions', a
   try {
     const { body } = await get('/');
     assert.match(body, /ขาดการติดต่อจากโรงเรือน 10 นาที/);
-    assert.equal((body.match(/data-role="status">ข้อมูลเก่า/g) || []).length, 5);
+    assert.equal((body.match(/data-role="status">ข้อมูลเก่า/g) || []).length, 3);
     assert.match(body, /ค่าเก่า/);
     assert.doesNotMatch(body, /data-role="status">ปกติ/);
   } finally {

@@ -149,11 +149,11 @@ test('plug reports persist mister device state and appear on the dashboard', asy
   const monPage = await fetch(base + '/monitoring');
   assert.equal(monPage.status, 200);
   const monHtml = await monPage.text();
-  assert.match(monHtml, /คู่มือการดำเนินการเมื่อเกิดเหตุผิดปกติ/);
+  assert.match(monHtml, /คู่มือแก้ไขปัญหาหน้างาน/);
   assert.match(monHtml, /SHT40/);
-  assert.match(monHtml, /id="mon-logic-details"/);
-  assert.match(monHtml, /id="mon-runbook-details"/);
-  assert.match(monHtml, /id="mon-raw-details"/);
+  assert.match(monHtml, /id="diag-heading"/);
+  assert.match(monHtml, /id="runbook-heading"/);
+  assert.match(monHtml, /id="raw-table-heading"/);
   assert.match(monHtml, /id="mon-decisions-details"/);
   assert.match(monHtml, /\/js\/collapsible\.js/);
 });

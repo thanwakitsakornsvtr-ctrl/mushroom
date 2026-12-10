@@ -2,6 +2,7 @@
   // navOnline / navLastUpdated ถูก inject โดย navLocals middleware
   // dashboard.client.js จะ override ค่านี้แบบ live บนหน้าแรก
   var _online = typeof navOnline !== 'undefined' ? navOnline : false;
+  var _active = typeof activePage !== 'undefined' ? activePage : 'dashboard';
 %>
 <%- include('icons') %>
 <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
@@ -9,12 +10,27 @@
 <header class="site-header">
   <div class="site-header__inner">
     <a href="/" class="brand" aria-label="<%= site.name %>">
-      <img class="brand__mark" src="/img/logo-mark.png?v=<%= assetVersion %>" alt="" width="44" height="44" />
+      <img class="brand__mark" src="/img/logo-mark.png?v=<%= assetVersion %>" alt="" width="36" height="36" />
       <span class="brand__text">
         <span class="brand__name"><%= site.name %></span>
         <span class="brand__area"><%= site.area %></span>
       </span>
     </a>
+
+    <nav class="site-nav" aria-label="เมนูหลัก">
+      <a href="/" class="site-nav__link<%= _active === 'dashboard' ? ' site-nav__link--active' : '' %>"<%= _active === 'dashboard' ? ' aria-current="page"' : '' %>>
+        <svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>
+        <span>ภาพรวม</span>
+      </a>
+      <a href="/learn" class="site-nav__link<%= _active === 'learn' ? ' site-nav__link--active' : '' %>"<%= _active === 'learn' ? ' aria-current="page"' : '' %>>
+        <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+        <span>ความรู้เห็ด</span>
+      </a>
+      <a href="/monitoring" class="site-nav__link<%= _active === 'monitoring' ? ' site-nav__link--active' : '' %>"<%= _active === 'monitoring' ? ' aria-current="page"' : '' %>>
+        <svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg>
+        <span>ระบบช่าง</span>
+      </a>
+    </nav>
 
     <div class="site-status">
       <div class="site-status__meta">
@@ -30,3 +46,18 @@
     </div>
   </div>
 </header>
+
+<nav class="bottom-nav" aria-label="เมนูหลักบนมือถือ">
+  <a href="/" class="bottom-nav__link<%= _active === 'dashboard' ? ' bottom-nav__link--active' : '' %>"<%= _active === 'dashboard' ? ' aria-current="page"' : '' %>>
+    <svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>
+    <span>ภาพรวม</span>
+  </a>
+  <a href="/learn" class="bottom-nav__link<%= _active === 'learn' ? ' bottom-nav__link--active' : '' %>"<%= _active === 'learn' ? ' aria-current="page"' : '' %>>
+    <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+    <span>ความรู้เห็ด</span>
+  </a>
+  <a href="/monitoring" class="bottom-nav__link<%= _active === 'monitoring' ? ' bottom-nav__link--active' : '' %>"<%= _active === 'monitoring' ? ' aria-current="page"' : '' %>>
+    <svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg>
+    <span>ระบบช่าง</span>
+  </a>
+</nav>

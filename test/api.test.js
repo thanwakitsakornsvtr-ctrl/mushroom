@@ -154,8 +154,8 @@ test('plug reports persist mister device state and appear on the dashboard', asy
   assert.match(monHtml, /id="diag-heading"/);
   assert.match(monHtml, /id="runbook-heading"/);
   assert.match(monHtml, /id="raw-table-heading"/);
-  assert.match(monHtml, /id="mon-decisions-details"/);
-  assert.match(monHtml, /\/js\/collapsible\.js/);
+  assert.match(monHtml, /id="decision-heading"/);
+  assert.match(monHtml, /\/js\/monitoring\.client\.js/);
 });
 
 test('SSE streams uncompressed plug updates using the existing event names and payload', { timeout: 5000 }, async (t) => {

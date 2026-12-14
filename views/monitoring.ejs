@@ -18,11 +18,14 @@
         var misterView = plugView.describe(misterPlug, nowMs, plugStaleSeconds);
         var hasShtT = latest && latest.sht40Temperature !== null && latest.sht40Temperature !== undefined;
         var hasShtH = latest && latest.sht40Humidity !== null && latest.sht40Humidity !== undefined;
+        var hasScdCo2 = latest && latest.co2 !== null && latest.co2 !== undefined;
+        var hasScdT = latest && latest.temperature !== null && latest.temperature !== undefined;
+        var hasScdH = latest && latest.humidity !== null && latest.humidity !== undefined;
 
         var faultEspOffline = !latest || stale;
         var faultPlugUnreachable = misterPlug && misterPlug.online === false;
         var faultSensorStale = latest && (!hasShtT || !hasShtH);
-        var faultCo2OrHot = latest && !stale && ((latest.co2 >= logic.co2DangerAtOrAbove) || (hasShtT && latest.sht40Temperature > thresholds.temperature.normalMax));
+        var faultCo2OrHot = latest && !stale && ((hasScdCo2 && latest.co2 >= logic.co2DangerAtOrAbove) || (hasShtT && latest.sht40Temperature > thresholds.temperature.normalMax));
         var faultDry = latest && !stale && hasShtH && latest.sht40Humidity < thresholds.humidity.normalMin;
       %>
 
@@ -60,7 +63,7 @@
           <p class="mon-card__meta tabular-nums" data-role="mon-sensor-meta">
             SHT40: <strong><%= hasShtT ? labels.value('temperature', latest.sht40Temperature) + ' °C' : '—' %></strong> /
             <strong><%= hasShtH ? labels.value('humidity', latest.sht40Humidity) + ' %' : '—' %></strong>
-            · CO₂: <strong><%= latest ? labels.value('co2', latest.co2) + ' ppm' : '—' %></strong>
+            · CO₂: <strong><%= hasScdCo2 ? labels.value('co2', latest.co2) + ' ppm' : '—' %></strong>
           </p>
         </article>
       </section>
@@ -86,9 +89,9 @@
           <div class="mon-spec-list__row">
             <dt>SCD40 (<code class="mon-code">I2C 0x62</code>)</dt>
             <dd class="tabular-nums">
-              CO₂ <strong><%= latest ? labels.value('co2', latest.co2) + ' ppm' : 'ไม่มีค่า' %></strong> ·
-              อุณหภูมิ <strong><%= latest ? labels.value('temperature', latest.temperature) + ' °C' : '—' %></strong> ·
-              ความชื้น <strong><%= latest ? labels.value('humidity', latest.humidity) + ' %' : '—' %></strong>
+              CO₂ <strong><%= hasScdCo2 ? labels.value('co2', latest.co2) + ' ppm' : 'ไม่มีค่า' %></strong> ·
+              อุณหภูมิ <strong><%= hasScdT ? labels.value('temperature', latest.temperature) + ' °C' : '—' %></strong> ·
+              ความชื้น <strong><%= hasScdH ? labels.value('humidity', latest.humidity) + ' %' : '—' %></strong>
             </dd>
           </div>
           <div class="mon-spec-list__row">
@@ -124,17 +127,20 @@
                   var s40 = r.sht40Status || {};
                   var hasR40T = r.sht40Temperature !== null && r.sht40Temperature !== undefined;
                   var hasR40H = r.sht40Humidity !== null && r.sht40Humidity !== undefined;
-                  var dT = hasR40T ? (r.sht40Temperature - r.temperature).toFixed(1) : null;
-                  var dH = hasR40H ? (r.sht40Humidity - r.humidity).toFixed(1) : null;
+                  var hasRCo2 = r.co2 !== null && r.co2 !== undefined;
+                  var hasRT = r.temperature !== null && r.temperature !== undefined;
+                  var hasRH = r.humidity !== null && r.humidity !== undefined;
+                  var dT = (hasR40T && hasRT) ? (r.sht40Temperature - r.temperature).toFixed(1) : null;
+                  var dH = (hasR40H && hasRH) ? (r.sht40Humidity - r.humidity).toFixed(1) : null;
                 %>
                 <tr>
                   <td title="<%= labels.fullTime(r.createdAt) %>"><%= labels.shortTime(r.createdAt, nowMs) %></td>
                   <td class="num status-<%= s40.temperature || 'unknown' %>"><%= hasR40T ? labels.value('sht40Temperature', r.sht40Temperature) : '—' %></td>
                   <td class="num status-<%= s40.humidity || 'unknown' %>"><%= hasR40H ? labels.value('sht40Humidity', r.sht40Humidity) : '—' %></td>
-                  <td class="num status-<%= r.status.temperature %>"><%= labels.value('temperature', r.temperature) %></td>
-                  <td class="num status-<%= r.status.humidity %>"><%= labels.value('humidity', r.humidity) %></td>
+                  <td class="num status-<%= r.status.temperature %>"><%= hasRT ? labels.value('temperature', r.temperature) : '—' %></td>
+                  <td class="num status-<%= r.status.humidity %>"><%= hasRH ? labels.value('humidity', r.humidity) : '—' %></td>
                   <td class="num mon-delta"><%= (dT !== null && dH !== null) ? ((Number(dT) > 0 ? '+' : '') + dT + '° / ' + (Number(dH) > 0 ? '+' : '') + dH + '%') : '—' %></td>
-                  <td class="num status-<%= r.status.co2 %>"><%= labels.value('co2', r.co2) %></td>
+                  <td class="num status-<%= r.status.co2 %>"><%= hasRCo2 ? labels.value('co2', r.co2) : '—' %></td>
                 </tr>
               <% }); %>
             </tbody>

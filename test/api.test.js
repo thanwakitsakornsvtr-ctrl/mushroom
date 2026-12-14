@@ -181,3 +181,26 @@ test('SSE streams uncompressed plug updates using the existing event names and p
   assert.deepEqual(payload, report.body.plugs[0]);
   abort.abort();
 });
+
+test('SHT40-only readings are accepted when SCD40 is unavailable and render cleanly', async () => {
+  const res = await request('/api/sensors/readings', {
+    sht40Temperature: 26.8,
+    sht40Humidity: 84.8,
+  });
+  assert.equal(res.status, 201);
+  assert.equal(res.body.co2, null);
+  assert.equal(res.body.sht40Temperature, 26.8);
+  assert.equal(res.body.sht40Humidity, 84.8);
+  assert.equal(res.body.status.co2, 'unknown');
+  assert.equal(res.body.sht40Status.temperature, 'normal');
+  assert.equal(res.body.sht40Status.humidity, 'normal');
+
+  const home = await fetch(base + '/');
+  assert.equal(home.status, 200);
+  const homeHtml = await home.text();
+  assert.match(homeHtml, /data-role="value">26\.8/);
+  assert.match(homeHtml, /data-role="value">84\.8/);
+
+  const mon = await fetch(base + '/monitoring');
+  assert.equal(mon.status, 200);
+});

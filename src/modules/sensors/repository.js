@@ -67,7 +67,7 @@ const pruneStmt = db.prepare('DELETE FROM readings WHERE created_at < ?');
 
 function insertReading({ deviceId, co2, temperature, humidity, sht40Temperature, sht40Humidity }) {
   const info = insertStmt.run(
-    deviceId, co2, temperature, humidity,
+    deviceId, co2 ?? null, temperature ?? null, humidity ?? null,
     sht40Temperature ?? null, sht40Humidity ?? null,
   );
   return getById(Number(info.lastInsertRowid));

@@ -42,9 +42,10 @@
         sensorBadge.textContent = window.labels.relativeTime(data.createdAt, Date.now());
       }
       if (sensorMeta) {
+        var hasCo2 = data.co2 !== null && data.co2 !== undefined;
         var tTxt = hasShtT ? window.labels.value('temperature', data.sht40Temperature) + ' °C' : '—';
         var hTxt = hasShtH ? window.labels.value('humidity', data.sht40Humidity) + ' %' : '—';
-        var cTxt = window.labels.value('co2', data.co2) + ' ppm';
+        var cTxt = hasCo2 ? window.labels.value('co2', data.co2) + ' ppm' : '—';
         sensorMeta.innerHTML = 'SHT40: <strong>' + tTxt + '</strong> / <strong>' + hTxt + '</strong> · CO₂: <strong>' + cTxt + '</strong>';
       }
     } catch (_) {

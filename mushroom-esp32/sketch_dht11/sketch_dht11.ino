@@ -382,13 +382,16 @@ bool postJson(const String& path, const String& body) {
   return true;
 }
 
-void postReading(int co2, float temperature, float humidity,
+void postReading(bool hasScd, int co2, float temperature, float humidity,
                  bool hasSht40, float shtTemperature, float shtHumidity) {
+  if (!hasScd && !hasSht40) return;
   JsonDocument doc;
   doc["deviceId"] = DEVICE_ID;
-  doc["co2"] = co2;
-  doc["temperature"] = temperature;
-  doc["humidity"] = humidity;
+  if (hasScd) {
+    doc["co2"] = co2;
+    doc["temperature"] = temperature;
+    doc["humidity"] = humidity;
+  }
   if (hasSht40) {
     doc["sht40Temperature"] = shtTemperature;
     doc["sht40Humidity"] = shtHumidity;
@@ -731,8 +734,8 @@ void loop() {
     Serial.println("[SHT40] Unavailable (control paused; fail-safe armed)");
   }
 
-  if (hasScd) {
-    postReading(co2, temperature, humidity, hasSht40, shtTemp, shtHum);
+  if (hasScd || hasSht40) {
+    postReading(hasScd, co2, temperature, humidity, hasSht40, shtTemp, shtHum);
   }
 
   // ใช้ข้อมูลจาก SHT40 เป็นตัวตัดสินใจเปิด-ปิดปลั๊กเครื่องพ่นน้ำ

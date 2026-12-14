@@ -49,8 +49,8 @@ const char* DEVICE_ID = "esp32-scd40-01";
 // TP-Link Tapo account (local KLAP protocol — ไม่ผ่าน cloud) — ต้องเปิด
 // "Third-Party Compatibility" ในแอป Tapo ก่อน (Me > Third-Party Services)
 const char* TAPO_USERNAME = "redrellor@gmail.com";
-const char* TAPO_PASSWORD = "1234OPop_677";
-const char* TAPO_MISTER_IP = "10.77.220.254";
+const char* TAPO_PASSWORD = "1234OPop_699";
+const char* TAPO_MISTER_IP = "10.105.193.205";
 // ---------------------------------------------------
 
 // ── HTTPS ไป server ──

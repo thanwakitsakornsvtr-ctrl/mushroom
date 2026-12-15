@@ -121,8 +121,8 @@
         </div>
       </details>
 
-      <!-- ── ย้อนหลัง 24 ชั่วโมง (เปิด-ปิดได้, ค่าเริ่มต้น = ปิด) ── -->
-      <details class="panel research collapsible-panel" id="chart-details">
+      <!-- ── ย้อนหลัง 24 ชั่วโมง (เปิดแสดงกราฟแนวโน้มทันที) ── -->
+      <details class="panel research collapsible-panel" id="chart-details" open>
         <summary class="research__summary">
           <span>
             <span class="panel__title" id="chart-heading">ย้อนหลัง 24 ชั่วโมง</span>
@@ -169,7 +169,7 @@
         <div class="research__body">
           <h3 class="research__heading" id="table-heading">ค่าที่วัดได้</h3>
         <div class="table-wrap">
-          <table class="history-table">
+          <table class="history-table history-table--metrics">
             <thead>
               <tr>
                 <th scope="col">เวลา</th>
@@ -234,6 +234,8 @@
   <script src="/js/labels.js?v=<%= assetVersion %>" defer></script>
   <script src="/js/plug-view.js?v=<%= assetVersion %>" defer></script>
   <script src="/js/collapsible.js?v=<%= assetVersion %>" defer></script>
+  <script src="/js/greenhouse-mist.js?v=<%= assetVersion %>" defer></script>
+  <script src="/js/dashboard-chart.js?v=<%= assetVersion %>" defer></script>
   <script src="/js/dashboard.client.js?v=<%= assetVersion %>" defer></script>
 </body>
 </html>

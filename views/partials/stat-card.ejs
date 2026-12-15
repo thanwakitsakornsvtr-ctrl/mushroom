@@ -38,4 +38,14 @@
     <span class="stat-card__unit"><%= unit %></span>
   </div>
 
+  <%
+    var targetHint = '';
+    if (baseMetric === 'temperature') targetHint = 'เหมาะสม ' + thresholds.temperature.normalMin + '–' + thresholds.temperature.normalMax + ' °C';
+    else if (baseMetric === 'humidity') targetHint = 'เหมาะสม ' + thresholds.humidity.normalMin + '–' + thresholds.humidity.normalMax + ' %';
+    else if (baseMetric === 'co2') targetHint = 'เหมาะสม ≤ ' + Number(thresholds.co2.normalMax).toLocaleString('en-US') + ' ppm';
+  %>
+  <% if (targetHint) { %>
+    <p class="stat-card__hint tabular-nums"><%= targetHint %></p>
+  <% } %>
+
 </article>

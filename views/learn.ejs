@@ -9,224 +9,202 @@
 
     <main class="content learn-shell" id="main-content">
 
-      <h1 class="sr-only">ความรู้เรื่องเห็ดนางฟ้าและสภาพอากาศ</h1>
-
-      <nav class="learn-toc-mobile" aria-label="สารบัญบทความ">
-        <a href="#ideal-env" class="learn-toc__link">ค่าอากาศที่เห็ดชอบ</a>
-        <a href="#air-factors" class="learn-toc__link">ผลของอากาศ 3 อย่าง</a>
-        <a href="#symptom-guide" class="learn-toc__link">สังเกตอาการเห็ด</a>
-        <a href="#daily-care" class="learn-toc__link">ดูแลประจำวัน</a>
-      </nav>
-
-      <div class="learn-layout">
-        <aside class="learn-sidebar" aria-label="สารบัญบทความ">
-          <p class="learn-sidebar__title">หัวข้อในหน้านี้</p>
-          <nav class="learn-sidebar__nav">
-            <a href="#ideal-env" class="learn-sidebar__link">1. ค่าอากาศที่เห็ดชอบ</a>
-            <a href="#air-factors" class="learn-sidebar__link">2. อากาศ 3 อย่างมีผลอย่างไร</a>
-            <a href="#symptom-guide" class="learn-sidebar__link">3. สังเกตอาการดอกเห็ด</a>
-            <a href="#daily-care" class="learn-sidebar__link">4. เช็กลิสต์ดูแลประจำวัน</a>
-          </nav>
-          <div class="learn-sidebar__cta">
-            <a href="/" class="btn learn-sidebar__btn">ดูสภาพโรงเรือนตอนนี้</a>
-          </div>
-        </aside>
-
-        <div class="learn-main">
-
-          <!-- ── 1. ภาพรวมค่าอากาศที่เห็ดนางฟ้าชอบ ── -->
-          <section class="learn-block" id="ideal-env" aria-labelledby="ideal-env-heading">
-            <h2 class="learn-block__title" id="ideal-env-heading">1. เห็ดนางฟ้าชอบสภาพโรงเรือนแบบไหน</h2>
-            <p class="learn-prose">
-              เห็ดนางฟ้าไม่มีรากและใบเหมือนต้นไม้ทั่วไป แต่ดูดซับน้ำและหายใจผ่านผิวดอกเห็ดโดยตรง
-              สภาพอากาศในโรงเรือนจึงส่งผลทันทีต่อการแทงดอก น้ำหนัก และความสวยของขอบหมวกเห็ด
-              โรงเรือนนี้ตั้งเกณฑ์มาตรฐานระยะเปิดดอกไว้ 3 ค่าหลัก
-            </p>
-
-            <div class="learn-targets-grid">
-              <div class="learn-target-item">
-                <span class="learn-target-item__label">อุณหภูมิที่เหมาะสม</span>
-                <strong class="learn-target-item__value tabular-nums"><%= thresholds.temperature.normalMin %> – <%= thresholds.temperature.normalMax %> °C</strong>
-                <span class="learn-target-item__note">เย็นสบาย ไม่ร้อนอบอ้าว</span>
-              </div>
-              <div class="learn-target-item">
-                <span class="learn-target-item__label">ความชื้นสัมพัทธ์</span>
-                <strong class="learn-target-item__value tabular-nums"><%= thresholds.humidity.normalMin %> – <%= thresholds.humidity.normalMax %> %</strong>
-                <span class="learn-target-item__note">พ่นน้ำอัตโนมัติ &lt; <%= logic.mister.onHumidityBelow %>% (หยุดที่ <%= logic.mister.offHumidityAtOrAbove %>%)</span>
-              </div>
-              <div class="learn-target-item">
-                <span class="learn-target-item__label">อากาศถ่ายเท (CO₂)</span>
-                <strong class="learn-target-item__value tabular-nums">&le; <%= thresholds.co2.normalMax.toLocaleString('en-US') %> ppm</strong>
-                <span class="learn-target-item__note">แจ้งเตือนอากาศอับที่ <%= logic.co2DangerAtOrAbove.toLocaleString('en-US') %> ppm</span>
-              </div>
-            </div>
-          </section>
-
-          <!-- ── 2. ค่าอากาศ 3 อย่างมีผลต่อการเติบโตอย่างไร ── -->
-          <section class="learn-block" id="air-factors" aria-labelledby="air-factors-heading">
-            <h2 class="learn-block__title" id="air-factors-heading">2. ค่าอากาศ 3 อย่างมีผลต่อดอกเห็ดอย่างไร</h2>
-
-            <div class="learn-factor-list">
-              <article class="learn-factor-card">
-                <div class="learn-factor-card__head">
-                  <h3 class="learn-factor-card__title">อุณหภูมิ</h3>
-                  <span class="status-badge status-badge--normal tabular-nums"><%= thresholds.temperature.normalMin %>–<%= thresholds.temperature.normalMax %> °C</span>
-                </div>
-                <p class="learn-factor-card__lead">
-                  ตัวกระตุ้นให้ก้อนเชื้อแทงตุ่มดอกและกำหนดความเร็วในการบานของหมวกเห็ด
-                </p>
-                <div class="learn-factor-card__grid">
-                  <div>
-                    <p class="learn-factor-card__sublabel">หากผิดปกติ</p>
-                    <ul class="learn-list">
-                      <li><strong>ร้อนเกิน <%= thresholds.temperature.normalMax %> °C:</strong> ดอกโตช้าหรือฝ่อ ก้อนเชื้อคายน้ำมากและเสี่ยงเชื้อราแทรก</li>
-                      <li><strong>เย็นต่ำกว่า <%= thresholds.temperature.normalMin %> °C:</strong> เส้นใยเดินช้า ดอกออกน้อยลงแต่เนื้อดอกแน่น</li>
-                    </ul>
-                  </div>
-                  <div class="learn-factor-card__action">
-                    <p class="learn-factor-card__sublabel">วิธีดูแลหน้างาน</p>
-                    <p class="learn-factor-card__text">เมื่ออากาศร้อนจัด ให้เปิดม่านรับลมด้านข้าง รดน้ำพื้นทางเดินเพื่อลดอุณหภูมิ และตรวจว่าหัวพ่นหมอกไม่ตัน</p>
-                  </div>
-                </div>
-              </article>
-
-              <article class="learn-factor-card">
-                <div class="learn-factor-card__head">
-                  <h3 class="learn-factor-card__title">ความชื้นสัมพัทธ์</h3>
-                  <span class="status-badge status-badge--normal tabular-nums"><%= thresholds.humidity.normalMin %>–<%= thresholds.humidity.normalMax %> %</span>
-                </div>
-                <p class="learn-factor-card__lead">
-                  ดอกเห็ดมีน้ำเป็นส่วนประกอบกว่าร้อยละ 85 ความชื้นในอากาศจึงทำให้ดอกอวบน้ำและขอบหมวกไม่แห้งแตก
-                </p>
-                <div class="learn-factor-card__grid">
-                  <div>
-                    <p class="learn-factor-card__sublabel">หากผิดปกติ</p>
-                    <ul class="learn-list">
-                      <li><strong>แห้งต่ำกว่า <%= thresholds.humidity.normalMin %> %:</strong> ตุ่มดอกแห้งฝ่อ ขอบหมวกเห็ดม้วนงอหรือแตกเป็นแฉก</li>
-                      <li><strong>แฉะเกิน <%= thresholds.humidity.normalMax %> % ตลอดเวลา:</strong> ผิวดอกเปียกช้ำ เหลืองง่าย เสี่ยงราเขียวและโรคเน่า</li>
-                    </ul>
-                  </div>
-                  <div class="learn-factor-card__action">
-                    <p class="learn-factor-card__sublabel">การทำงานของระบบ</p>
-                    <p class="learn-factor-card__text">ระบบเปิดพ่นน้ำอัตโนมัติเมื่อต่ำกว่า <%= logic.mister.onHumidityBelow %>% และหยุดที่ <%= logic.mister.offHumidityAtOrAbove %>% พร้อมเว้นช่วงพักให้ละอองน้ำระเหยพอดีไม่ขังแฉะ</p>
-                  </div>
-                </div>
-              </article>
-
-              <article class="learn-factor-card">
-                <div class="learn-factor-card__head">
-                  <h3 class="learn-factor-card__title">อากาศถ่ายเทและก๊าซ CO₂</h3>
-                  <span class="status-badge status-badge--normal tabular-nums">&le; <%= thresholds.co2.normalMax.toLocaleString('en-US') %> ppm</span>
-                </div>
-                <p class="learn-factor-card__lead">
-                  เห็ดหายใจเข้าด้วยออกซิเจนและคายก๊าซ CO₂ ออกมาเหมือนคน ยิ่งมีก้อนเห็ดออกดอกพร้อมกันมาก ก๊าซจะยิ่งสะสมเร็ว
-                </p>
-                <div class="learn-factor-card__grid">
-                  <div>
-                    <p class="learn-factor-card__sublabel">เมื่ออากาศอับ (CO₂ สูง)</p>
-                    <ul class="learn-list">
-                      <li><strong>เกิน <%= thresholds.co2.normalMax.toLocaleString('en-US') %>–<%= logic.co2DangerAtOrAbove.toLocaleString('en-US') %> ppm:</strong> ดอกเห็ดยืดก้านยาวผิดปกติเพื่อหาอากาศบริสุทธิ์ แต่หมวกเห็ดเล็กลีบ น้ำหนักเบา</li>
-                    </ul>
-                  </div>
-                  <div class="learn-factor-card__action">
-                    <p class="learn-factor-card__sublabel">วิธีแก้ไขทันที</p>
-                    <p class="learn-factor-card__text">เปิดประตูหรือม่านระบายอากาศให้ลมธรรมชาติพัดผ่าน 10–15 นาที ค่า CO₂ จะลดลงอย่างรวดเร็ว</p>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </section>
-
-          <!-- ── 3. คู่มือสังเกตอาการเห็ดด้วยตาเปล่า ── -->
-          <section class="learn-block" id="symptom-guide" aria-labelledby="symptom-guide-heading">
-            <h2 class="learn-block__title" id="symptom-guide-heading">3. สังเกตอาการดอกเห็ด แล้วแก้ให้ตรงจุด</h2>
-            <p class="learn-prose">
-              เทียบอาการที่เห็นจากดอกเห็ดจริงกับค่าบนหน้าเว็บ เพื่อแก้ไขหน้างานได้ทันที
-            </p>
-
-            <div class="learn-surface-box">
-              <div class="table-wrap">
-                <table class="history-table learn-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">อาการที่เห็นบนดอกเห็ด</th>
-                      <th scope="col">สาเหตุจากสภาพอากาศ</th>
-                      <th scope="col">สิ่งที่ควรทำ</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="cell-wrap"><strong>ก้านยาว หมวกเห็ดเล็ก ลีบ</strong></td>
-                      <td class="cell-wrap">
-                        <span class="status-badge status-badge--high">CO₂ สูง</span>
-                        <span class="learn-table__cause">อากาศอับ ถ่ายเทไม่พอ</span>
-                      </td>
-                      <td class="cell-wrap">เปิดม่านหรือช่องระบายอากาศให้ลมพัดผ่าน</td>
-                    </tr>
-                    <tr>
-                      <td class="cell-wrap"><strong>ขอบหมวกแห้ง ม้วนงอ แตก</strong></td>
-                      <td class="cell-wrap">
-                        <span class="status-badge status-badge--low">ความชื้นต่ำ</span>
-                        <span class="learn-table__cause">ต่ำกว่า <%= thresholds.humidity.normalMin %>% หรือโดนลมแรง</span>
-                      </td>
-                      <td class="cell-wrap">ตรวจน้ำในถังพักและหัวพ่นหมอก บังลมไม่ให้พัดจ่อก้อนเห็ด</td>
-                    </tr>
-                    <tr>
-                      <td class="cell-wrap"><strong>ดอกเหลือง ช้ำน้ำ มีกลิ่นเปรี้ยว</strong></td>
-                      <td class="cell-wrap">
-                        <span class="status-badge status-badge--high">ชื้นแฉะ</span>
-                        <span class="learn-table__cause">เกิน <%= thresholds.humidity.normalMax %>% และอากาศนิ่ง</span>
-                      </td>
-                      <td class="cell-wrap">หยุดพ่นน้ำชั่วคราว เปิดระบายอากาศ และเก็บดอกที่ช้ำออก</td>
-                    </tr>
-                    <tr>
-                      <td class="cell-wrap"><strong>ก้อนไม่ออกดอก หรือตุ่มดอกฝ่อ</strong></td>
-                      <td class="cell-wrap">
-                        <span class="status-badge status-badge--high">ร้อนเกิน</span>
-                        <span class="learn-table__cause">สูงกว่า <%= thresholds.temperature.normalMax %> °C ต่อเนื่อง</span>
-                      </td>
-                      <td class="cell-wrap">รดน้ำพื้นดินรอบโรงเรือนและเปิดช่องลมลดความร้อน</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
-          <!-- ── 4. การดูแลประจำวัน + ทางไปต่อ ── -->
-          <section class="learn-block" id="daily-care" aria-labelledby="daily-care-heading">
-            <h2 class="learn-block__title" id="daily-care-heading">4. เช็กลิสต์ดูแลโรงเรือนประจำวัน</h2>
-
-            <div class="learn-surface-box learn-surface-box--pad">
-              <ol class="learn-checklist">
-                <li class="learn-checklist__item">
-                  <span class="learn-checklist__num tabular-nums" aria-hidden="true">01</span>
-                  <div>
-                    <strong>ตอนเช้า:</strong> เปิดหน้า <em>ภาพรวม</em> เช็กอุณหภูมิ ความชื้น และ CO₂ และเก็บดอกเห็ดที่โตเต็มที่ก่อนอากาศร้อน
-                  </div>
-                </li>
-                <li class="learn-checklist__item">
-                  <span class="learn-checklist__num tabular-nums" aria-hidden="true">02</span>
-                  <div>
-                    <strong>ระหว่างวันแดดจัด:</strong> หากอุณหภูมิเข้าใกล้ <%= thresholds.temperature.normalMax %> °C ให้รดน้ำพื้นทางเดินและตรวจระดับน้ำในถังพ่นหมอก
-                  </div>
-                </li>
-                <li class="learn-checklist__item">
-                  <span class="learn-checklist__num tabular-nums" aria-hidden="true">03</span>
-                  <div>
-                    <strong>เมื่อแจ้งเตือนอากาศอับ:</strong> เปิดม่านระบายอากาศ 10–15 นาที แล้วดูหน้าเว็บจนค่า CO₂ ต่ำกว่า <%= thresholds.co2.normalMax.toLocaleString('en-US') %> ppm
-                  </div>
-                </li>
-              </ol>
-            </div>
-
-            <div class="learn-cta-mobile">
-              <a href="/" class="btn">ดูสภาพโรงเรือนตอนนี้</a>
-            </div>
-          </section>
-
+      <header class="learn-header">
+        <div class="learn-header__text">
+          <h1 class="learn-header__title">ความรู้เรื่องเห็ดนางฟ้าและสภาพอากาศ</h1>
+          <p class="learn-header__sub">เกณฑ์อากาศ อาการดอกเห็ด และวิธีแก้หน้างานแบบอ่านจบไว</p>
         </div>
-      </div>
+        <a href="/" class="btn learn-header__cta">ดูสภาพโรงเรือนตอนนี้</a>
+      </header>
+
+      <!-- ── 1. เกณฑ์อากาศที่เห็ดชอบ (3 Visual Target Cards) ── -->
+      <section class="learn-section" aria-labelledby="ideal-env-heading">
+        <div class="learn-section__head">
+          <h2 class="learn-section__title" id="ideal-env-heading">ค่าอากาศที่เห็ดชอบ</h2>
+          <span class="learn-section__tag">ระยะเปิดดอก</span>
+        </div>
+
+        <div class="learn-targets">
+          <article class="learn-target">
+            <div class="learn-target__top">
+              <span class="stat-card__icon-wrap stat-card__icon-wrap--temperature" aria-hidden="true">
+                <svg class="icon"><use href="#i-temp"/></svg>
+              </span>
+              <span class="learn-target__label">อุณหภูมิ</span>
+            </div>
+            <strong class="learn-target__value tabular-nums"><%= thresholds.temperature.normalMin %> – <%= thresholds.temperature.normalMax %> °C</strong>
+            <div class="learn-meter" aria-hidden="true">
+              <span class="learn-meter__fill learn-meter__fill--temp" style="left: 28%; width: 38%;"></span>
+            </div>
+            <p class="learn-target__note">เย็นสบาย ดอกแทงไว ไม่ฝ่อ</p>
+          </article>
+
+          <article class="learn-target">
+            <div class="learn-target__top">
+              <span class="stat-card__icon-wrap stat-card__icon-wrap--humidity" aria-hidden="true">
+                <svg class="icon"><use href="#i-drop"/></svg>
+              </span>
+              <span class="learn-target__label">ความชื้นสัมพัทธ์</span>
+            </div>
+            <strong class="learn-target__value tabular-nums"><%= thresholds.humidity.normalMin %> – <%= thresholds.humidity.normalMax %> %</strong>
+            <div class="learn-meter" aria-hidden="true">
+              <span class="learn-meter__fill learn-meter__fill--humid" style="left: 55%; width: 38%;"></span>
+            </div>
+            <p class="learn-target__note tabular-nums">พ่นน้ำอัตโนมัติ &lt; <%= logic.mister.onHumidityBelow %>% · หยุดที่ <%= logic.mister.offHumidityAtOrAbove %>%</p>
+          </article>
+
+          <article class="learn-target">
+            <div class="learn-target__top">
+              <span class="stat-card__icon-wrap stat-card__icon-wrap--co2" aria-hidden="true">
+                <svg class="icon"><use href="#i-co2"/></svg>
+              </span>
+              <span class="learn-target__label">อากาศถ่ายเท (CO₂)</span>
+            </div>
+            <strong class="learn-target__value tabular-nums">&le; <%= thresholds.co2.normalMax.toLocaleString('en-US') %> ppm</strong>
+            <div class="learn-meter" aria-hidden="true">
+              <span class="learn-meter__fill learn-meter__fill--co2" style="left: 0%; width: 52%;"></span>
+            </div>
+            <p class="learn-target__note tabular-nums">เตือนอากาศอับที่ <%= logic.co2DangerAtOrAbove.toLocaleString('en-US') %> ppm</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ── 2. ค่าผิดปกติ แก้ยังไง (Compact Visual Rule Cards) ── -->
+      <section class="learn-section" aria-labelledby="air-factors-heading">
+        <div class="learn-section__head">
+          <h2 class="learn-section__title" id="air-factors-heading">ถ้าค่าผิดปกติ ให้แก้ตรงนี้</h2>
+        </div>
+
+        <div class="learn-rules-grid">
+          <article class="learn-rule-card">
+            <div class="learn-rule-card__head">
+              <span class="learn-rule-card__dot learn-rule-card__dot--temp" aria-hidden="true"></span>
+              <h3 class="learn-rule-card__title">อุณหภูมิ</h3>
+            </div>
+            <div class="learn-rule-card__rows">
+              <div class="learn-rule-row">
+                <span class="status-badge status-badge--high tabular-nums">ร้อน &gt; <%= thresholds.temperature.normalMax %>°C</span>
+                <p class="learn-rule-row__effect">ดอกโตช้า ตุ่มฝ่อ เสี่ยงรา</p>
+                <p class="learn-rule-row__fix"><strong>แก้:</strong> เปิดม่านรับลม รดน้ำพื้นทางเดิน</p>
+              </div>
+              <div class="learn-rule-row">
+                <span class="status-badge status-badge--low tabular-nums">เย็น &lt; <%= thresholds.temperature.normalMin %>°C</span>
+                <p class="learn-rule-row__effect">ออกดอกช้าลง เนื้อแน่น</p>
+                <p class="learn-rule-row__fix"><strong>แก้:</strong> ปิดม่านกันลมโกรกช่วงเช้า</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="learn-rule-card">
+            <div class="learn-rule-card__head">
+              <span class="learn-rule-card__dot learn-rule-card__dot--humid" aria-hidden="true"></span>
+              <h3 class="learn-rule-card__title">ความชื้นสัมพัทธ์</h3>
+            </div>
+            <div class="learn-rule-card__rows">
+              <div class="learn-rule-row">
+                <span class="status-badge status-badge--low tabular-nums">แห้ง &lt; <%= thresholds.humidity.normalMin %>%</span>
+                <p class="learn-rule-row__effect">ขอบหมวกม้วนงอ แห้งแตก</p>
+                <p class="learn-rule-row__fix"><strong>แก้:</strong> เช็กน้ำถังพักและหัวพ่นหมอก</p>
+              </div>
+              <div class="learn-rule-row">
+                <span class="status-badge status-badge--high tabular-nums">แฉะ &gt; <%= thresholds.humidity.normalMax %>%</span>
+                <p class="learn-rule-row__effect">ดอกช้ำ เหลืองง่าย เสี่ยงราเขียว</p>
+                <p class="learn-rule-row__fix"><strong>แก้:</strong> พักพ่นน้ำ เปิดระบายอากาศ</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="learn-rule-card">
+            <div class="learn-rule-card__head">
+              <span class="learn-rule-card__dot learn-rule-card__dot--co2" aria-hidden="true"></span>
+              <h3 class="learn-rule-card__title">อากาศ (CO₂)</h3>
+            </div>
+            <div class="learn-rule-card__rows">
+              <div class="learn-rule-row">
+                <span class="status-badge status-badge--high tabular-nums">อับ &ge; <%= logic.co2DangerAtOrAbove.toLocaleString('en-US') %> ppm</span>
+                <p class="learn-rule-row__effect">ก้านยืดยาว หมวกเล็กลีบ</p>
+                <p class="learn-rule-row__fix"><strong>แก้:</strong> เปิดม่านระบายลม 10–15 นาที</p>
+              </div>
+              <div class="learn-rule-row">
+                <span class="status-badge status-badge--normal tabular-nums">ดี &le; <%= thresholds.co2.normalMax.toLocaleString('en-US') %> ppm</span>
+                <p class="learn-rule-row__effect">หมวกบานสวย น้ำหนักดี</p>
+                <p class="learn-rule-row__fix"><strong>แก้:</strong> ดูแลและเก็บดอกตามรอบปกติ</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ── 3. สังเกตอาการดอกเห็ด (2×2 Visual Symptom Cards) ── -->
+      <section class="learn-section" aria-labelledby="symptom-guide-heading">
+        <div class="learn-section__head">
+          <h2 class="learn-section__title" id="symptom-guide-heading">สังเกตอาการบนดอกเห็ด</h2>
+          <span class="learn-section__tag">ดูแล้วแก้ทันที</span>
+        </div>
+
+        <div class="learn-symptoms">
+          <article class="learn-symptom-card">
+            <div class="learn-symptom-card__top">
+              <h3 class="learn-symptom-card__title">ก้านยาว หมวกเล็กลีบ</h3>
+              <span class="status-badge status-badge--high">CO₂ สูง</span>
+            </div>
+            <p class="learn-symptom-card__action">เปิดม่านหรือช่องระบายอากาศให้ลมพัดผ่าน</p>
+          </article>
+
+          <article class="learn-symptom-card">
+            <div class="learn-symptom-card__top">
+              <h3 class="learn-symptom-card__title">ขอบหมวกแห้ง ม้วน แตก</h3>
+              <span class="status-badge status-badge--low">ความชื้นต่ำ</span>
+            </div>
+            <p class="learn-symptom-card__action">ตรวจน้ำในถังพัก หัวพ่นหมอก และบังลมโกรก</p>
+          </article>
+
+          <article class="learn-symptom-card">
+            <div class="learn-symptom-card__top">
+              <h3 class="learn-symptom-card__title">ดอกเหลือง ช้ำน้ำ มีกลิ่นเปรี้ยว</h3>
+              <span class="status-badge status-badge--high">ชื้นแฉะ</span>
+            </div>
+            <p class="learn-symptom-card__action">หยุดพ่นน้ำชั่วคราว เปิดระบายลม เก็บดอกช้ำออก</p>
+          </article>
+
+          <article class="learn-symptom-card">
+            <div class="learn-symptom-card__top">
+              <h3 class="learn-symptom-card__title">ไม่ออกดอก หรือตุ่มดอกฝ่อ</h3>
+              <span class="status-badge status-badge--high">ร้อนเกิน</span>
+            </div>
+            <p class="learn-symptom-card__action">รดน้ำพื้นทางเดินรอบโรงเรือน และเปิดช่องลม</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ── 4. ดูแลประจำวัน 3 ช่วงเวลา ── -->
+      <section class="learn-section" aria-labelledby="daily-care-heading">
+        <div class="learn-section__head">
+          <h2 class="learn-section__title" id="daily-care-heading">เช็กประจำวัน 3 ช่วงเวลา</h2>
+        </div>
+
+        <ol class="learn-daily">
+          <li class="learn-daily__card">
+            <span class="learn-daily__num tabular-nums" aria-hidden="true">01</span>
+            <h3 class="learn-daily__title">ตอนเช้า</h3>
+            <p class="learn-daily__text">เปิดดูค่าอากาศหน้าภาพรวม และเก็บดอกที่โตเต็มที่ก่อนแดดแรง</p>
+          </li>
+          <li class="learn-daily__card">
+            <span class="learn-daily__num tabular-nums" aria-hidden="true">02</span>
+            <h3 class="learn-daily__title">ช่วงแดดจัด</h3>
+            <p class="learn-daily__text tabular-nums">ถ้าร้อนใกล้ <%= thresholds.temperature.normalMax %> °C ให้รดน้ำพื้นและเช็กน้ำในถังพ่นหมอก</p>
+          </li>
+          <li class="learn-daily__card">
+            <span class="learn-daily__num tabular-nums" aria-hidden="true">03</span>
+            <h3 class="learn-daily__title">เมื่ออากาศอับ</h3>
+            <p class="learn-daily__text tabular-nums">เปิดม่าน 10–15 นาที แล้วดูจนค่า CO₂ ต่ำกว่า <%= thresholds.co2.normalMax.toLocaleString('en-US') %> ppm</p>
+          </li>
+        </ol>
+
+        <div class="learn-footer-cta">
+          <a href="/" class="btn">กลับไปดูสภาพโรงเรือนตอนนี้</a>
+        </div>
+      </section>
 
     </main>
 

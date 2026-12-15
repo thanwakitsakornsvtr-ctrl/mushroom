@@ -226,114 +226,15 @@
     }
   }
 
-  /* ── HTML5 Canvas 3D Volumetric Mist, Micro-Droplets & Interactive Depth Engine ── */
+  /* ── HTML5 Canvas 3D Volumetric Mist (delegated to /js/greenhouse-mist.js) ── */
   function initMistCanvasEngine() {
-    if (!mistCanvas || !mistCanvas.getContext) return;
-
-    /* Interactive 3D Parallax Camera Tilt เมื่อขยับเมาส์หรือแตะบนโมเดลโรงเรือน */
-    var sceneEl = ghPanel ? ghPanel.querySelector('[data-role="gh-scene"]') : null;
-    var bgEl = ghPanel ? ghPanel.querySelector('[data-role="gh-parallax-bg"]') : null;
-    if (sceneEl && bgEl) {
-      sceneEl.addEventListener('pointermove', function (e) {
-        var rect = sceneEl.getBoundingClientRect();
-        var nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        var ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-        bgEl.style.transform = 'scale(1.04) translate3d(' + (-nx * 7).toFixed(1) + 'px, ' + (-ny * 4).toFixed(1) + 'px, 0)';
-      });
-      sceneEl.addEventListener('pointerleave', function () {
-        bgEl.style.transform = 'scale(1.02) translate3d(0, 0, 0)';
-      });
-    }
-
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    var ctx = mistCanvas.getContext('2d');
-    var W = 800;
-    var H = 450;
-    mistCanvas.width = W;
-    mistCanvas.height = H;
-
-    var puffs = [];
-    for (var i = 0; i < 22; i++) {
-      puffs.push({
-        x: 70 + Math.random() * 660,
-        y: 100 + Math.random() * 310,
-        r: 75 + Math.random() * 95,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: -0.05 - Math.random() * 0.14,
-        phase: Math.random() * Math.PI * 2
-      });
-    }
-
-    var droplets = [];
-    for (var j = 0; j < 48; j++) {
-      droplets.push({
-        x: 120 + Math.random() * 560,
-        y: 45 + Math.random() * 380,
-        r: 1.2 + Math.random() * 2.2,
-        vy: 0.28 + Math.random() * 0.55,
-        vx: (Math.random() - 0.5) * 0.22
-      });
-    }
-
-    function paletteFor(level) {
-      if (level === 'good') return { rgb: '215, 252, 236', drop: '235, 255, 245' };
-      if (level === 'too_wet') return { rgb: '190, 228, 255', drop: '220, 242, 255' };
-      if (level === 'dry' || level === 'too_dry') return { rgb: '252, 220, 192', drop: '255, 236, 215' };
-      return { rgb: '235, 232, 225', drop: '245, 242, 238' };
-    }
-
-    var tick = 0;
-    function frame() {
-      if (!document.hidden) {
-        tick += 0.015;
-        ctx.clearRect(0, 0, W, H);
-        var pal = paletteFor(mistState.level);
-        var baseAlpha = Math.min(0.90, Math.max(0.08, mistState.opacity));
-
-        /* วาดม่านหมอก 3 มิติ (Volumetric Fog Clouds) ลอยปกคลุมทางเดินกลางและหน้าชั้นก้อนเห็ด */
-        for (var i = 0; i < puffs.length; i++) {
-          var p = puffs[i];
-          p.x += p.vx + Math.sin(tick + p.phase) * 0.16;
-          p.y += p.vy;
-          if (p.y < 70) { p.y = 420; p.x = 100 + Math.random() * 600; }
-          if (p.x < 50) p.x = 750;
-          if (p.x > 750) p.x = 50;
-
-          var pulse = 0.85 + 0.15 * Math.sin(tick * 1.4 + p.phase);
-          var alpha = baseAlpha * 0.28 * pulse;
-          var g = ctx.createRadialGradient(p.x, p.y, 6, p.x, p.y, p.r);
-          g.addColorStop(0, 'rgba(' + pal.rgb + ', ' + alpha.toFixed(3) + ')');
-          g.addColorStop(0.55, 'rgba(' + pal.rgb + ', ' + (alpha * 0.48).toFixed(3) + ')');
-          g.addColorStop(1, 'rgba(' + pal.rgb + ', 0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        /* วาดละอองไอน้ำ (Micro-droplets) พุ่งจากหัวพ่นด้านบนและลอยในอากาศ */
-        var activeDrops = mistState.misting ? droplets.length : Math.floor(droplets.length * baseAlpha);
-        ctx.fillStyle = 'rgba(' + pal.drop + ', ' + Math.min(0.82, baseAlpha * 0.78).toFixed(3) + ')';
-        for (var k = 0; k < activeDrops; k++) {
-          var d = droplets[k];
-          d.y += d.vy * (mistState.misting ? 2.1 : 0.85);
-          d.x += d.vx + Math.cos(tick + k) * 0.14;
-          if (d.y > 435) {
-            d.y = 42;
-            d.x = mistState.misting
-              ? (k % 2 === 0 ? 378 : 424) + (Math.random() - 0.5) * 110
-              : 120 + Math.random() * 560;
-          }
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      requestAnimationFrame(frame);
-    }
-
-    requestAnimationFrame(frame);
+    if (!window.GreenhouseMist || !mistCanvas) return;
+    window.GreenhouseMist.init({
+      canvas: mistCanvas,
+      sceneEl: ghPanel ? ghPanel.querySelector('[data-role="gh-scene"]') : null,
+      bgEl: ghPanel ? ghPanel.querySelector('[data-role="gh-parallax-bg"]') : null,
+      getState: function () { return mistState; }
+    });
   }
 
   /* ── Stat Card Update ───────────────────────────────────────────── */
@@ -444,7 +345,7 @@
     updateStatCard('humidity',    eff.humidity,    effHumSt);
     updateStatCard('co2',         reading.co2,     reading.status.co2);
     prependHistoryRow(reading);
-    if (chart) chart.update('none');
+    if (chart) chart.update();
     refreshLiveness();
   }
 
@@ -456,198 +357,11 @@
     refreshLiveness();
   });
 
-  /* ── Chart.js ───────────────────────────────────────────────────── */
+  /* ── Chart.js (delegated to /js/dashboard-chart.js) ────────────── */
   var chart = null;
 
-  function pointEffective(p) {
-    var hasShtT = p.sht40Temperature !== null && p.sht40Temperature !== undefined && !isNaN(p.sht40Temperature);
-    var hasShtH = p.sht40Humidity !== null && p.sht40Humidity !== undefined && !isNaN(p.sht40Humidity);
-    return {
-      temperature: hasShtT ? p.sht40Temperature : p.temperature,
-      humidity: hasShtH ? p.sht40Humidity : p.humidity,
-      co2: p.co2
-    };
-  }
-
-  function buildChart() {
-    var canvas = document.getElementById('history-chart');
-    if (!canvas || typeof Chart === 'undefined') return null;
-    var ctx = canvas.getContext('2d');
-
-    /* สี/ฟอนต์ทั้งหมดอ่านจาก design tokens ใน style.css — แก้ที่เดียวกราฟตามทันที */
-    var css = getComputedStyle(document.documentElement);
-    function token(name) { return css.getPropertyValue(name).trim(); }
-    var cCo2 = token('--color-metric-co2'), cTemp = token('--color-metric-temp'), cHumid = token('--color-metric-humid');
-    var rCo2 = token('--color-metric-co2-rgb'), rTemp = token('--color-metric-temp-rgb'), rHumid = token('--color-metric-humid-rgb');
-    var cText = token('--color-text'), cMuted = token('--color-text-muted'), cFaint = token('--color-text-faint');
-    var cSurface = token('--color-surface'), cBorder = token('--color-border');
-    var fontNum = token('--font-number'), fontBody = token('--font-body');
-
-    /* Gradient fills */
-    var gradCo2  = ctx.createLinearGradient(0, 0, 0, 320);
-    gradCo2.addColorStop(0,   'rgba(' + rCo2 + ', 0.20)');
-    gradCo2.addColorStop(1,   'rgba(' + rCo2 + ', 0.01)');
-
-    var gradTemp = ctx.createLinearGradient(0, 0, 0, 320);
-    gradTemp.addColorStop(0,  'rgba(' + rTemp + ', 0.20)');
-    gradTemp.addColorStop(1,  'rgba(' + rTemp + ', 0.01)');
-
-    var gradHumid = ctx.createLinearGradient(0, 0, 0, 320);
-    gradHumid.addColorStop(0, 'rgba(' + rHumid + ', 0.20)');
-    gradHumid.addColorStop(1, 'rgba(' + rHumid + ', 0.01)');
-
-    var series = initialData.chartSeries || [];
-    series.forEach(function (p) {
-      bucketKeys.push(bucketOf(p.t));
-      bucketCounts.push(p.n || 1);
-    });
-    var labels = series.map(function (p) { return formatChartTime(p.t); });
-
-    return new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: labels,
-        datasets: [
-          {
-            label: 'อุณหภูมิ (°C)',
-            data: series.map(function (p) { return pointEffective(p).temperature; }),
-            borderColor: cTemp,
-            backgroundColor: gradTemp,
-            fill: true,
-            yAxisID: 'yTemp',
-            tension: 0.25,
-            pointRadius: 0,
-            pointHoverRadius: 5,
-            pointHoverBackgroundColor: cTemp,
-            borderWidth: 2,
-          },
-          {
-            label: 'ความชื้นสัมพัทธ์ (%)',
-            data: series.map(function (p) { return pointEffective(p).humidity; }),
-            borderColor: cHumid,
-            backgroundColor: gradHumid,
-            fill: true,
-            yAxisID: 'yTemp',
-            tension: 0.25,
-            pointRadius: 0,
-            pointHoverRadius: 5,
-            pointHoverBackgroundColor: cHumid,
-            borderWidth: 2,
-          },
-          {
-            label: 'อากาศ CO₂ (ppm)',
-            data: series.map(function (p) { return pointEffective(p).co2; }),
-            borderColor: cCo2,
-            backgroundColor: gradCo2,
-            fill: true,
-            yAxisID: 'yCo2',
-            tension: 0.25,
-            pointRadius: 0,
-            pointHoverRadius: 5,
-            pointHoverBackgroundColor: cCo2,
-            borderWidth: 2,
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: cSurface,
-            titleColor: cText,
-            bodyColor: cMuted,
-            borderColor: cBorder,
-            borderWidth: 1,
-            padding: 12,
-            cornerRadius: 12,
-            titleFont: { family: fontBody, weight: '600', size: 12 },
-            bodyFont: { family: fontNum, size: 13 },
-            callbacks: {
-              title: function (items) { return items[0].label; },
-            }
-          }
-        },
-        scales: {
-          x: {
-            ticks: {
-              maxTicksLimit: 6,
-              color: cFaint,
-              font: { family: fontNum, size: 12 },
-              maxRotation: 0,
-            },
-            grid: { color: cBorder, drawBorder: false },
-            border: { display: false }
-          },
-          yCo2: {
-            position: 'right',
-            title: { display: true, text: 'CO₂ (ppm)', color: cFaint, font: { size: 12, family: fontNum } },
-            ticks: { color: cFaint, font: { family: fontNum, size: 12 } },
-            grid: { drawOnChartArea: false, drawBorder: false },
-            border: { display: false }
-          },
-          yTemp: {
-            position: 'left',
-            title: { display: true, text: '°C / %', color: cFaint, font: { size: 12, family: fontNum } },
-            ticks: { color: cFaint, font: { family: fontNum, size: 12 } },
-            grid: { color: cBorder, drawBorder: false },
-            border: { display: false }
-          }
-        },
-        animation: false,
-        normalized: true,
-      }
-    });
-  }
-
-  /* จุดกราฟ = ค่าเฉลี่ยช่วงละ chartBucketSeconds (ตรงกับที่ server คำนวณ) ค่าใหม่ที่ยังอยู่ในช่วงเดิม
-     จะเฉลี่ยเข้าจุดสุดท้าย ข้ามช่วงแล้วค่อยเพิ่มจุดใหม่ — กราฟ 24 ชม. จึงมีแค่ ~288 จุดเสมอ */
-  var bucketMs = (initialData.chartBucketSeconds || 300) * 1000;
-  var maxChartPoints = Math.ceil(24 * 3600 * 1000 / bucketMs);
-  var bucketKeys = [];
-  var bucketCounts = [];
-
-  function bucketOf(iso) { return Math.floor(new Date(iso).getTime() / bucketMs); }
-
-  function formatChartTime(iso) {
-    try { return new Date(iso).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso; }
-  }
-
-  function avgBucket(prev, next, count) {
-    return count === 0 || prev === null || prev === undefined
-      ? next
-      : Math.round(((prev * count + next) / (count + 1)) * 10) / 10;
-  }
-
   function addChartReading(reading) {
-    if (!chart) return;
-    var key = bucketOf(reading.createdAt);
-    var last = bucketKeys.length - 1;
-    var sets = chart.data.datasets;
-    var eff = pointEffective(reading);
-    var values = [eff.temperature, eff.humidity, eff.co2].map(function (v) { return Math.round(Number(v) * 10) / 10; });
-
-    if (last >= 0 && bucketKeys[last] === key) {
-      var n = bucketCounts[last];
-      for (var i = 0; i < 3; i++) {
-        sets[i].data[last] = avgBucket(sets[i].data[last], values[i], n);
-      }
-      bucketCounts[last] = n + 1;
-      return;
-    }
-
-    bucketKeys.push(key);
-    bucketCounts.push(1);
-    chart.data.labels.push(formatChartTime(new Date(key * bucketMs).toISOString()));
-    for (var j = 0; j < 3; j++) sets[j].data.push(values[j]);
-    while (bucketKeys.length > maxChartPoints) {
-      bucketKeys.shift();
-      bucketCounts.shift();
-      chart.data.labels.shift();
-      sets.forEach(function (ds) { ds.data.shift(); });
-    }
+    if (chart) chart.addReading(reading);
   }
 
   /* ── Actuator cards ────────────────────────────────────────────── */
@@ -819,7 +533,11 @@
   initMinMax();
 
   /* Build chart */
-  chart = buildChart();
+  chart = window.DashboardChart ? window.DashboardChart.create({
+    canvasId: 'history-chart',
+    series: initialData.chartSeries || [],
+    bucketSeconds: initialData.chartBucketSeconds || 300
+  }) : null;
 
   /* Set connection state + re-evaluate staleness periodically */
   refreshLiveness();

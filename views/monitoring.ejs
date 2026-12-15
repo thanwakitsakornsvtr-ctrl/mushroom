@@ -9,8 +9,6 @@
 
     <main class="content mon-page" id="main-content">
 
-      <h1 class="sr-only">ตรวจสอบระบบและคู่มือแก้ไขปัญหา</h1>
-
       <%
         var stale = !latest || !latest.online;
         var staleSeconds = latest ? Math.max(0, Math.round((nowMs - new Date(latest.createdAt).getTime()) / 1000)) : 0;
@@ -27,95 +25,158 @@
         var faultSensorStale = latest && (!hasShtT || !hasShtH);
         var faultCo2OrHot = latest && !stale && ((hasScdCo2 && latest.co2 >= logic.co2DangerAtOrAbove) || (hasShtT && latest.sht40Temperature > thresholds.temperature.normalMax));
         var faultDry = latest && !stale && hasShtH && latest.sht40Humidity < thresholds.humidity.normalMin;
+        var activeFaults = [faultEspOffline, faultPlugUnreachable, faultSensorStale, faultCo2OrHot, faultDry].filter(Boolean).length;
       %>
 
-      <!-- ── Zone 1: System Health Strip ── -->
+      <header class="mon-header">
+        <div class="mon-header__info">
+          <div class="mon-header__title-row">
+            <h1 class="mon-header__title">ระบบช่างและวินิจฉัยอุปกรณ์</h1>
+            <span class="status-badge status-badge--<%= activeFaults === 0 ? 'normal' : 'high' %>">
+              <%= activeFaults === 0 ? 'ระบบปกติทุกจุด' : 'พบ ' + activeFaults + ' จุดที่ต้องตรวจ' %>
+            </span>
+          </div>
+          <p class="mon-header__sub">สถานะ ESP32 · ปลั๊กเครื่องพ่นน้ำ · ค่าเทียบหัววัด SHT40 / SCD40 · คู่มือแก้ปัญหาหน้างาน</p>
+        </div>
+        <button type="button" class="btn btn--ghost mon-refresh-btn" id="mon-refresh-btn">รีเฟรชข้อมูล</button>
+      </header>
+
+      <!-- ── Zone 1: Hardware Telemetry Cards ── -->
       <section class="mon-overview-grid" aria-label="สรุปสถานะอุปกรณ์ล่าสุด">
-        <article class="mon-card">
+        <article class="mon-card<%= faultEspOffline ? ' mon-card--alert' : '' %>">
           <div class="mon-card__head">
-            <h2 class="mon-card__title">กล่องควบคุม ESP32</h2>
+            <div class="mon-card__title-group">
+              <span class="status-dot <%= !stale ? 'status-dot--online' : 'status-dot--offline' %>" aria-hidden="true"></span>
+              <h2 class="mon-card__title">กล่องควบคุม ESP32</h2>
+            </div>
             <span class="status-badge status-badge--<%= !stale ? 'normal' : 'high' %>" data-role="mon-esp32-badge">
               <%= !latest ? 'ไม่มีข้อมูล' : (!stale ? 'ออนไลน์ปกติ' : 'ขาดการติดต่อ ' + labels.duration(staleSeconds)) %>
             </span>
           </div>
+          <div class="mon-card__primary">
+            <code class="mon-card__id"><%= latest ? latest.deviceId : 'ยังไม่พบอุปกรณ์' %></code>
+          </div>
           <p class="mon-card__meta" data-role="mon-esp32-meta">
-            ID: <code class="mon-code"><%= latest ? latest.deviceId : '—' %></code> · เกณฑ์ Offline <span class="tabular-nums"><%= deviceOfflineSeconds %></span> วิ
+            เกณฑ์ Offline <span class="tabular-nums"><%= deviceOfflineSeconds %></span> วิ · อ่านค่าทุก <span class="tabular-nums"><%= logic.readEverySeconds %></span> วิ
           </p>
         </article>
 
-        <article class="mon-card">
+        <article class="mon-card<%= faultPlugUnreachable ? ' mon-card--alert' : '' %>">
           <div class="mon-card__head">
-            <h2 class="mon-card__title">ปลั๊กเครื่องพ่นน้ำ (Tapo)</h2>
+            <div class="mon-card__title-group">
+              <span class="status-dot <%= misterView.online ? 'status-dot--online' : 'status-dot--offline' %>" aria-hidden="true"></span>
+              <h2 class="mon-card__title">ปลั๊กเครื่องพ่นน้ำ (Tapo)</h2>
+            </div>
             <span class="status-badge status-badge--<%= misterView.badge %>" data-role="mon-plug-badge"><%= misterView.text %></span>
+          </div>
+          <div class="mon-card__primary">
+            <span class="mon-card__state-text"><%= misterPlug.online === false ? 'เชื่อมต่อปลั๊กไม่ได้' : (misterPlug.state === 'on' ? 'กำลังจ่ายไฟปั๊ม' : (misterPlug.state === 'off' ? 'พักการทำงาน' : 'รอรายงานสถานะ')) %></span>
           </div>
           <p class="mon-card__meta" data-role="mon-plug-meta">
             <%= misterView.meta %><% if (misterPlug.error) { %> · <code class="mon-code"><%= misterPlug.error %></code><% } %>
           </p>
         </article>
 
-        <article class="mon-card mon-card--sensors">
+        <article class="mon-card mon-card--sensors<%= faultSensorStale ? ' mon-card--alert' : '' %>">
           <div class="mon-card__head">
-            <h2 class="mon-card__title">ค่าหัววัดล่าสุด</h2>
+            <div class="mon-card__title-group">
+              <span class="status-dot <%= !stale && !faultSensorStale ? 'status-dot--online' : 'status-dot--offline' %>" aria-hidden="true"></span>
+              <h2 class="mon-card__title">ค่าหัววัดล่าสุด</h2>
+            </div>
             <span class="status-badge status-badge--<%= !stale ? 'normal' : 'unknown' %>" data-role="mon-sensor-badge">
               <%= latest ? labels.relativeTime(latest.createdAt, nowMs) : 'รอข้อมูล' %>
             </span>
           </div>
-          <p class="mon-card__meta tabular-nums" data-role="mon-sensor-meta">
+          <p class="mon-card__telemetry tabular-nums" data-role="mon-sensor-meta">
             SHT40: <strong><%= hasShtT ? labels.value('temperature', latest.sht40Temperature) + ' °C' : '—' %></strong> /
             <strong><%= hasShtH ? labels.value('humidity', latest.sht40Humidity) + ' %' : '—' %></strong>
             · CO₂: <strong><%= hasScdCo2 ? labels.value('co2', latest.co2) + ' ppm' : '—' %></strong>
           </p>
+          <p class="mon-card__meta">I2C Bus: <code class="mon-code">0x44</code> SHT40 · <code class="mon-code">0x62</code> SCD40</p>
         </article>
       </section>
 
-      <!-- ── Zone 2: เกณฑ์ควบคุมและค่าเปรียบเทียบหัววัด SHT40 vs SCD40 ── -->
-      <section class="panel mon-section" aria-labelledby="diag-heading">
-        <div class="mon-section__bar">
-          <div>
-            <h2 class="panel__title" id="diag-heading">เกณฑ์ควบคุมและค่าเปรียบเทียบหัววัด</h2>
-            <p class="panel__subtitle">SHT40 (0x44) เป็นตัวหลักคุมปั๊ม · SCD40 (0x62) วัด CO₂ และใช้เทียบความคลาดเคลื่อน</p>
-          </div>
-          <button type="button" class="btn btn--ghost mon-refresh-btn" id="mon-refresh-btn">รีเฟรชข้อมูล</button>
+      <!-- ── Zone 2A: Hardware & Control Specs (2×2 Grid บนพื้น Canvas) ── -->
+      <section class="mon-block" aria-labelledby="diag-heading">
+        <div class="mon-block__head">
+          <h2 class="mon-block__title" id="diag-heading">พารามิเตอร์หัววัดและลอจิกควบคุม</h2>
+          <p class="mon-block__sub">SHT40 เป็นตัวหลักสั่งเปิด–ปิดปั๊ม · SCD40 วัด CO₂ และใช้เทียบความคลาดเคลื่อน</p>
         </div>
 
-        <dl class="mon-spec-list">
-          <div class="mon-spec-list__row">
-            <dt>SHT40 (<code class="mon-code">I2C 0x44</code>)</dt>
-            <dd class="tabular-nums">
-              อุณหภูมิ <strong><%= hasShtT ? labels.value('temperature', latest.sht40Temperature) + ' °C' : 'ไม่มีค่า' %></strong> ·
+        <div class="mon-specs-grid">
+          <article class="mon-spec-card">
+            <div class="mon-spec-card__head">
+              <span class="mon-spec-card__label">SHT40 (ตัวหลักคุมปั๊ม)</span>
+              <code class="mon-code">I2C 0x44</code>
+            </div>
+            <p class="mon-spec-card__val tabular-nums">
+              อุณหภูมิ <strong><%= hasShtT ? labels.value('temperature', latest.sht40Temperature) + ' °C' : 'ไม่มีค่า' %></strong>
+              <span class="mon-spec-card__sep">·</span>
               ความชื้น <strong><%= hasShtH ? labels.value('humidity', latest.sht40Humidity) + ' %' : 'ไม่มีค่า' %></strong>
-            </dd>
-          </div>
-          <div class="mon-spec-list__row">
-            <dt>SCD40 (<code class="mon-code">I2C 0x62</code>)</dt>
-            <dd class="tabular-nums">
-              CO₂ <strong><%= hasScdCo2 ? labels.value('co2', latest.co2) + ' ppm' : 'ไม่มีค่า' %></strong> ·
-              อุณหภูมิ <strong><%= hasScdT ? labels.value('temperature', latest.temperature) + ' °C' : '—' %></strong> ·
-              ความชื้น <strong><%= hasScdH ? labels.value('humidity', latest.humidity) + ' %' : '—' %></strong>
-            </dd>
-          </div>
-          <div class="mon-spec-list__row">
-            <dt>ลอจิก Hysteresis</dt>
-            <dd class="tabular-nums">เปิดพ่นน้ำ &lt; <strong><%= logic.mister.onHumidityBelow %>%</strong> · ปิด &ge; <strong><%= logic.mister.offHumidityAtOrAbove %>%</strong> (เปิดขั้นต่ำ <%= logic.mister.minOnMinutes %> นาที / พัก <%= logic.mister.minOffMinutes %> นาที)</dd>
-          </div>
-          <div class="mon-spec-list__row">
-            <dt>ระบบนิรภัย Fail-safe</dt>
-            <dd class="tabular-nums">อ่านทุก <%= logic.readEverySeconds %> วิ (เฉลี่ย <%= logic.smoothingReadings %> ค่า) · เซนเซอร์ค้างเกิน <strong><%= logic.sensorFailMinutes %> นาที</strong> ตัดปั๊มทันที</dd>
-          </div>
-        </dl>
+            </p>
+          </article>
 
-        <h3 class="mon-subhead" id="raw-table-heading">ตารางเทียบค่าเซนเซอร์ <%= recent.length %> รายการล่าสุด</h3>
-        <div class="table-wrap">
+          <article class="mon-spec-card">
+            <div class="mon-spec-card__head">
+              <span class="mon-spec-card__label">SCD40 (CO₂ & เทียบค่า)</span>
+              <code class="mon-code">I2C 0x62</code>
+            </div>
+            <p class="mon-spec-card__val tabular-nums">
+              CO₂ <strong><%= hasScdCo2 ? labels.value('co2', latest.co2) + ' ppm' : 'ไม่มีค่า' %></strong>
+              <span class="mon-spec-card__sep">·</span>
+              <strong><%= hasScdT ? labels.value('temperature', latest.temperature) + ' °C' : '—' %></strong> /
+              <strong><%= hasScdH ? labels.value('humidity', latest.humidity) + ' %' : '—' %></strong>
+            </p>
+          </article>
+
+          <article class="mon-spec-card">
+            <div class="mon-spec-card__head">
+              <span class="mon-spec-card__label">ลอจิก Hysteresis</span>
+              <code class="mon-code">AUTO MISTER</code>
+            </div>
+            <p class="mon-spec-card__val tabular-nums">
+              เปิดพ่น &lt; <strong><%= logic.mister.onHumidityBelow %>%</strong> · ปิด &ge; <strong><%= logic.mister.offHumidityAtOrAbove %>%</strong>
+              <span class="mon-spec-card__note">(เปิดขั้นต่ำ <%= logic.mister.minOnMinutes %> นาที / พัก <%= logic.mister.minOffMinutes %> นาที)</span>
+            </p>
+          </article>
+
+          <article class="mon-spec-card">
+            <div class="mon-spec-card__head">
+              <span class="mon-spec-card__label">ระบบนิรภัย Fail-Safe</span>
+              <code class="mon-code">SAFETY CUTOFF</code>
+            </div>
+            <p class="mon-spec-card__val tabular-nums">
+              อ่านทุก <strong><%= logic.readEverySeconds %> วิ</strong> (เฉลี่ย <%= logic.smoothingReadings %> ค่า) · เซนเซอร์ค้างเกิน <strong><%= logic.sensorFailMinutes %> นาที</strong> ตัดปั๊มทันที
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ── Zone 2B: Raw Sensor Comparison Table ── -->
+      <section class="panel mon-section" aria-labelledby="raw-table-heading">
+        <div class="mon-section__bar">
+          <div>
+            <h2 class="panel__title" id="raw-table-heading">ตารางเทียบค่าหัววัด SHT40 vs SCD40</h2>
+            <p class="panel__subtitle">เทียบค่าดิบรายรอบพร้อมส่วนต่าง (Δ) เพื่อตรวจความคลาดเคลื่อนของเซนเซอร์</p>
+          </div>
+          <span class="mon-count-pill tabular-nums"><%= recent.length %> รายการล่าสุด</span>
+        </div>
+
+        <div class="table-wrap mon-table-wrap">
           <table class="history-table history-table--mon">
             <thead>
-              <tr>
-                <th scope="col">เวลา</th>
-                <th scope="col" class="num">SHT40 (°C)</th>
-                <th scope="col" class="num">SHT40 (%)</th>
-                <th scope="col" class="num">SCD40 (°C)</th>
-                <th scope="col" class="num">SCD40 (%)</th>
-                <th scope="col" class="num">ส่วนต่าง (Δ)</th>
-                <th scope="col" class="num">CO₂ (ppm)</th>
+              <tr class="mon-th-group">
+                <th scope="col" rowspan="2">เวลา</th>
+                <th scope="colgroup" colspan="2" class="mon-th-sht40">SHT40 (ตัวหลัก)</th>
+                <th scope="colgroup" colspan="2" class="mon-th-scd40">SCD40 (เทียบค่า)</th>
+                <th scope="col" rowspan="2" class="num">ส่วนต่าง (Δ)</th>
+                <th scope="col" rowspan="2" class="num">CO₂ (ppm)</th>
+              </tr>
+              <tr class="mon-th-sub">
+                <th scope="col" class="num mon-th-sht40">°C</th>
+                <th scope="col" class="num mon-th-sht40">%</th>
+                <th scope="col" class="num mon-th-scd40">°C</th>
+                <th scope="col" class="num mon-th-scd40">%</th>
               </tr>
             </thead>
             <tbody id="mon-raw-body">
@@ -148,19 +209,25 @@
         </div>
       </section>
 
-      <!-- ── Zone 3: คู่มือแก้ไขปัญหาหน้างาน (วางบนพื้น Canvas โดยตรง ไม่ซ้อน Panel) ── -->
+      <!-- ── Zone 3: Diagnostic Runbook (6 กรณี) ── -->
       <section class="mon-block" aria-labelledby="runbook-heading">
-        <div class="mon-block__head">
-          <h2 class="panel__title" id="runbook-heading">คู่มือแก้ไขปัญหาหน้างาน (6 กรณี)</h2>
-          <p class="panel__subtitle">กรณีที่กำลังเกิดขึ้นจะถูกเน้นกรอบอัตโนมัติเพื่อช่วยให้ตรวจเช็กได้ทันที</p>
+        <div class="mon-block__head mon-block__head--row">
+          <div>
+            <h2 class="mon-block__title" id="runbook-heading">คู่มือแก้ไขปัญหาหน้างาน (Runbook)</h2>
+            <p class="mon-block__sub">6 กรณีหลักที่พบบ่อย — กรณีที่กำลังเกิดขึ้นจะถูกเน้นกรอบอัตโนมัติ</p>
+          </div>
+          <% if (activeFaults > 0) { %>
+            <span class="status-badge status-badge--high">กำลังเกิดเหตุ <%= activeFaults %> กรณี</span>
+          <% } %>
         </div>
 
         <div class="mon-runbook-grid">
           <article class="runbook-card<%= faultEspOffline ? ' runbook-card--active' : '' %>">
-            <div class="runbook-card__head">
-              <h3 class="runbook-card__title">ขาดการติดต่อจากโรงเรือน</h3>
-              <span class="status-badge status-badge--high">Offline &gt; <%= deviceOfflineSeconds %>s</span>
+            <div class="runbook-card__meta-row">
+              <code class="mon-code">OFFLINE &gt; <%= deviceOfflineSeconds %>s</code>
+              <% if (faultEspOffline) { %><span class="status-badge status-badge--high">กำลังเกิดขึ้น</span><% } %>
             </div>
+            <h3 class="runbook-card__title">ขาดการติดต่อจากโรงเรือน</h3>
             <p class="runbook-card__cause"><strong>สาเหตุ:</strong> ไฟดับที่โรงเรือน, Wi-Fi หลุด, หรือบอร์ด ESP32 ค้าง</p>
             <ol class="runbook-card__steps">
               <li>ตรวจไฟเลี้ยงตู้ควบคุมและอะแดปเตอร์ 5V ของกล่อง ESP32</li>
@@ -170,10 +237,11 @@
           </article>
 
           <article class="runbook-card<%= faultPlugUnreachable ? ' runbook-card--active' : '' %>">
-            <div class="runbook-card__head">
-              <h3 class="runbook-card__title">ติดต่อปลั๊กเครื่องพ่นน้ำไม่ได้</h3>
-              <span class="status-badge status-badge--high">Plug Unreachable</span>
+            <div class="runbook-card__meta-row">
+              <code class="mon-code">PLUG_UNREACHABLE</code>
+              <% if (faultPlugUnreachable) { %><span class="status-badge status-badge--high">กำลังเกิดขึ้น</span><% } %>
             </div>
+            <h3 class="runbook-card__title">ติดต่อปลั๊กเครื่องพ่นน้ำไม่ได้</h3>
             <p class="runbook-card__cause"><strong>สาเหตุ:</strong> ปลั๊ก TP-Link หลุดจากวง LAN, ถูกถอดปลั๊ก, หรือ IP เปลี่ยน</p>
             <ol class="runbook-card__steps">
               <li>ตรวจไฟสถานะบนตัวปลั๊กอัจฉริยะว่ายังติดและเชื่อมต่อ Wi-Fi</li>
@@ -183,10 +251,11 @@
           </article>
 
           <article class="runbook-card<%= faultSensorStale ? ' runbook-card--active' : '' %>">
-            <div class="runbook-card__head">
-              <h3 class="runbook-card__title">ขาดค่าเซนเซอร์ · ปิดเครื่องพ่นน้ำ</h3>
-              <span class="status-badge status-badge--high">SENSOR_STALE</span>
+            <div class="runbook-card__meta-row">
+              <code class="mon-code">SENSOR_STALE</code>
+              <% if (faultSensorStale) { %><span class="status-badge status-badge--high">กำลังเกิดขึ้น</span><% } %>
             </div>
+            <h3 class="runbook-card__title">ขาดค่าเซนเซอร์ · ปิดเครื่องพ่นน้ำ</h3>
             <p class="runbook-card__cause"><strong>สาเหตุ:</strong> สาย I2C ของ SHT40 หลวม, ความชื้นเข้าหัววัด, หรือบัส I2C ค้าง</p>
             <ol class="runbook-card__steps">
               <li>ระบบสั่งปิดปั๊มอัตโนมัติแล้วเพื่อป้องกันน้ำท่วมโรงเรือน</li>
@@ -196,10 +265,10 @@
           </article>
 
           <article class="runbook-card">
-            <div class="runbook-card__head">
-              <h3 class="runbook-card__title">หน้าเว็บขาดการเชื่อมต่อ</h3>
-              <span class="status-badge status-badge--unknown">SSE Disconnected</span>
+            <div class="runbook-card__meta-row">
+              <code class="mon-code">SSE_DISCONNECTED</code>
             </div>
+            <h3 class="runbook-card__title">หน้าเว็บขาดการเชื่อมต่อ</h3>
             <p class="runbook-card__cause"><strong>สาเหตุ:</strong> อินเทอร์เน็ตของอุปกรณ์ที่เปิดดูหลุด หรือเซิร์ฟเวอร์รีสตาร์ท</p>
             <ol class="runbook-card__steps">
               <li>ตรวจสัญญาณอินเทอร์เน็ตของมือถือ/คอมพิวเตอร์ (ระบบต่อใหม่อัตโนมัติ)</li>
@@ -208,10 +277,11 @@
           </article>
 
           <article class="runbook-card<%= faultCo2OrHot ? ' runbook-card--active' : '' %>">
-            <div class="runbook-card__head">
-              <h3 class="runbook-card__title">ร้อนเกิน (&gt; 30°C) หรือ CO₂ สูง</h3>
-              <span class="status-badge status-badge--high">CO₂ &ge; <%= logic.co2DangerAtOrAbove %> ppm</span>
+            <div class="runbook-card__meta-row">
+              <code class="mon-code">CO2 &ge; <%= logic.co2DangerAtOrAbove %> / TEMP &gt; 30°C</code>
+              <% if (faultCo2OrHot) { %><span class="status-badge status-badge--high">กำลังเกิดขึ้น</span><% } %>
             </div>
+            <h3 class="runbook-card__title">ร้อนเกิน (&gt; 30°C) หรือ CO₂ สูง</h3>
             <p class="runbook-card__cause"><strong>สาเหตุ:</strong> อากาศในโรงเรือนอบอ้าว การถ่ายเทอากาศไม่พอ หรือแดดจัด</p>
             <ol class="runbook-card__steps">
               <li>เปิดม่านหรือช่องระบายอากาศของโรงเรือนเพื่อช่วยถ่ายเทอากาศ</li>
@@ -220,10 +290,11 @@
           </article>
 
           <article class="runbook-card<%= faultDry ? ' runbook-card--active' : '' %>">
-            <div class="runbook-card__head">
-              <h3 class="runbook-card__title">อากาศแห้ง แต่ความชื้นไม่ขึ้น</h3>
-              <span class="status-badge status-badge--low">Humidity &lt; 80%</span>
+            <div class="runbook-card__meta-row">
+              <code class="mon-code">HUMIDITY &lt; 80%</code>
+              <% if (faultDry) { %><span class="status-badge status-badge--low">กำลังเกิดขึ้น</span><% } %>
             </div>
+            <h3 class="runbook-card__title">อากาศแห้ง แต่ความชื้นไม่ขึ้น</h3>
             <p class="runbook-card__cause"><strong>สาเหตุ:</strong> ปลั๊กสั่งเปิดแล้วแต่ปั๊มไม่ทำงาน, น้ำหมดถัง, หรือเบรกเกอร์ทริป</p>
             <ol class="runbook-card__steps">
               <li>ตรวจในบันทึกการตัดสินใจว่ามีคำสั่งเปิดเครื่องพ่นน้ำออกไปหรือไม่</li>
@@ -233,13 +304,14 @@
         </div>
       </section>
 
-      <!-- ── Zone 4: บันทึกการตัดสินใจ (เปิดแสดงพร้อมใช้งานทันที) ── -->
+      <!-- ── Zone 4: บันทึกการตัดสินใจ ── -->
       <section class="panel mon-section" aria-labelledby="decision-heading">
-        <div class="panel__header">
+        <div class="mon-section__bar">
           <div>
             <h2 class="panel__title" id="decision-heading">บันทึกการตัดสินใจของกล่องควบคุม</h2>
-            <p class="panel__subtitle">ประวัติการสั่งเปิด–ปิดเครื่องพ่นน้ำและเหตุผล <%= decisions.length %> รายการล่าสุด</p>
+            <p class="panel__subtitle">ประวัติการสั่งเปิด–ปิดเครื่องพ่นน้ำพร้อมเหตุผลจากลอจิกควบคุม</p>
           </div>
+          <span class="mon-count-pill tabular-nums"><%= decisions.length %> รายการล่าสุด</span>
         </div>
         <%- include('partials/decision-log', { decisions: decisions }) %>
       </section>

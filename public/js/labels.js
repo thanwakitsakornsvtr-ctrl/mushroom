@@ -218,6 +218,14 @@
      คืน { tone: 'ok' | 'warn' | 'alert', title, text, tempCond, humidCond }
      *หมายเหตุ: หน้าหลักสำหรับเกษตรกรจะแสดงแค่ว่าเป็นเหตุการณ์อะไร ไม่สั่งว่าให้ทำอะไร (คู่มือแก้ปัญหาอยู่ที่หน้า /monitoring)* */
   var DEVICE = { mister: 'เครื่องพ่นน้ำ' };
+  var METRIC_NAME = { co2: 'CO₂', temperature: 'อุณหภูมิ', humidity: 'ความชื้น' };
+  var CLASSIFIED = ['normal', 'low', 'high'];
+
+  // ["CO₂"] → "CO₂" · ["CO₂","อุณหภูมิ"] → "CO₂ และอุณหภูมิ" · 3 ค่า → "CO₂, อุณหภูมิ และความชื้น"
+  function joinThai(items) {
+    if (items.length <= 1) return items.join('');
+    return items.slice(0, -1).join(', ') + ' และ' + items[items.length - 1];
+  }
 
   function effectiveValues(values) {
     var v = values || {};
@@ -294,10 +302,13 @@
       }
     });
 
-    if ([s.co2, effTemp, effHumidity].some(function (st) {
-      return ['normal', 'low', 'high'].indexOf(st) === -1;
-    })) {
-      problems.push('ข้อมูลที่วัดได้ยังไม่ครบ');
+    // ระบุชื่อค่าที่ขาดให้ชัด (เช่น SCD40 ไม่ส่งค่า → ขาดแค่ CO₂) แทนข้อความกว้างๆ ว่า "ข้อมูลไม่ครบ"
+    var effStatus = { co2: s.co2, temperature: effTemp, humidity: effHumidity };
+    var missing = Object.keys(METRIC_NAME).filter(function (key) {
+      return CLASSIFIED.indexOf(effStatus[key]) === -1;
+    }).map(function (key) { return METRIC_NAME[key]; });
+    if (missing.length) {
+      problems.push('ยังไม่ได้รับค่า ' + joinThai(missing));
     }
 
     if (problems.length === 0) {

@@ -58,7 +58,26 @@ test('browser connection failure never claims that the greenhouse device is offl
 test('incomplete sensor status cannot produce an all-clear summary', () => {
   const result = labels.summary({ ...normal, status: { temperature: 'normal' } });
   assert.equal(result.tone, 'warn');
-  assert.match(result.title, /ข้อมูลที่วัดได้ยังไม่ครบ/);
+  assert.equal(result.title, 'ยังไม่ได้รับค่า CO₂ และความชื้น');
+});
+
+test('missing-data warning names exactly the metric that is absent (SCD40 down, SHT40 up)', () => {
+  const result = labels.summary({
+    ...normal,
+    values: { co2: null, temperature: null, humidity: null, sht40Temperature: 27, sht40Humidity: 85 },
+    status: { co2: 'unknown', temperature: 'unknown', humidity: 'unknown' },
+    sht40Status: { temperature: 'normal', humidity: 'normal' },
+    mister: { known: true, on: true },
+  });
+  assert.equal(result.tone, 'warn');
+  assert.equal(result.title, 'ยังไม่ได้รับค่า CO₂');
+  assert.doesNotMatch(result.title, /ข้อมูลที่วัดได้ยังไม่ครบ|อุณหภูมิ|ความชื้น/);
+  assert.match(result.text, /ปลั๊กเครื่องพ่นน้ำเปิดอยู่/);
+});
+
+test('all three metrics missing are listed in Thai conjunction form', () => {
+  const result = labels.summary({ ...normal, status: {} });
+  assert.equal(result.title, 'ยังไม่ได้รับค่า CO₂, อุณหภูมิ และความชื้น');
 });
 
 test('summary prefers SHT40 humidity/temperature status for control alerts when present', () => {

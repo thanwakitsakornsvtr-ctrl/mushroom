@@ -112,7 +112,7 @@
   --font-heading: var(--font-body);
 
   /* --- Layout --- */
-  --header-h: 72px;
+  --header-h: 64px;
   --content-w: 1120px;
 }
 
@@ -849,10 +849,10 @@ a { color: var(--color-forest-text); }
 }
 
 @media (max-width: 767px) {
-  /* ตัวหนังสือฐาน 16px บนมือถือ + เผื่อพื้นที่ล่างให้ Bottom Tab Bar */
+  /* ตัวหนังสือฐาน 16px บนมือถือ */
   html { font-size: 100%; }
 
-  .page { padding: 0 var(--space-2) calc(80px + env(safe-area-inset-bottom, 0px)); }
+  .page { padding: 0 var(--space-2) var(--space-4); }
 
   .logic-flow { grid-template-columns: 1fr; }
   .logic-step:not(:last-child)::after {
@@ -965,11 +965,13 @@ a { color: var(--color-forest-text); }
 }
 
 /* ── 15. SITE HEADER + NAV ────────────────────────────────────────── */
+/* Top bar 64px (มือถือ 56px + แถวแท็บ) · เมนูที่เลือกใช้เส้นใต้ชิดขอบล่าง ไม่ใช่กล่อง
+   สถานะอุปกรณ์รวมเป็นชิ้นเดียว: จุด + ข้อความ + เวลา (อัปเดตโดย /js/nav-status.js) */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(245, 240, 232, 0.92);
+  background: rgba(245, 240, 232, 0.94);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--color-border);
@@ -977,16 +979,18 @@ a { color: var(--color-forest-text); }
 
 .site-header__inner {
   max-width: var(--content-w);
-  min-height: var(--header-h);
+  height: var(--header-h);
   margin: 0 auto;
-  padding: var(--space-1) var(--space-3);
+  padding: 0 var(--space-3);
   display: grid;
   grid-template-columns: auto 1fr auto;
+  grid-template-areas: "brand nav status";
   align-items: center;
-  gap: var(--space-3);
+  column-gap: var(--space-4);
 }
 
 .brand {
+  grid-area: brand;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -995,84 +999,86 @@ a { color: var(--color-forest-text); }
   text-decoration: none;
   border-radius: var(--radius-sm);
 }
-.brand__mark { width: 36px; height: 36px; flex: 0 0 auto; object-fit: contain; }
-.brand__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.brand__mark { width: 32px; height: 32px; flex: 0 0 auto; object-fit: contain; }
+.brand__text { display: flex; flex-direction: column; min-width: 0; }
 .brand__name {
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   font-weight: 700;
-  line-height: 1.15;
-  color: var(--color-brand);
+  line-height: 1.25;
+  color: var(--color-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.brand__area { font-size: var(--text-xs); line-height: 1.2; color: var(--color-text-muted); }
+.brand__area { font-size: 0.75rem; line-height: 1.3; color: var(--color-text-muted); white-space: nowrap; }
 
 .site-nav {
+  grid-area: nav;
   display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 6px;
+  align-items: stretch;
+  align-self: stretch;
+  gap: var(--space-1);
 }
 .site-nav__link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  padding: 0 12px;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  transition: color var(--transition-fast);
 }
-.site-nav__link .icon { display: none; }
-.site-nav__link:hover { color: var(--color-brand); background: var(--color-brand-light); }
+.site-nav__link::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;               /* ทับเส้นขอบล่างของ header พอดี */
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+  transition: background var(--transition-fast);
+}
+.site-nav__link:hover { color: var(--color-text); }
+.site-nav__link:hover::after { background: var(--color-border-strong); }
 .site-nav__link--active,
-.site-nav__link--active:hover {
-  background: var(--color-surface);
-  border-color: var(--color-border-strong);
-  color: var(--color-brand);
-  box-shadow: var(--shadow-sm);
-}
+.site-nav__link--active:hover { color: var(--color-text); }
+.site-nav__link--active::after,
+.site-nav__link--active:hover::after { background: var(--color-forest); }
+.site-nav__link:focus-visible { outline-offset: -6px; border-radius: var(--radius-md); }
+.site-nav__link:active { color: var(--color-forest-text); }
 
-/* Mobile Bottom Tab Bar (< 768px เท่านั้น) */
-.bottom-nav {
-  display: none;
-}
-
-.site-status { display: flex; align-items: center; gap: var(--space-1); }
-.site-status__meta {
-  display: flex;
+.nav-status {
+  grid-area: status;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 var(--space-2);
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   font-size: var(--text-xs);
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.nav-status__label { font-weight: 600; color: var(--color-text); }
+.nav-status__time {
+  font-family: var(--font-number);
+  font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
-  white-space: nowrap;
 }
-.site-status__meta-value { font-family: var(--font-number); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-text); }
-.site-status__pill {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 36px;
-  padding: 0 var(--space-2);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  white-space: nowrap;
-}
+.nav-status__time::before { content: "·"; margin-right: 8px; color: var(--color-text-faint); }
+.nav-status__time-short { display: none; }
+.nav-status--offline { background: var(--color-alert-bg); border-color: var(--color-alert-border); }
+.nav-status--offline .nav-status__label { color: var(--color-alert-text); }
+.nav-status--nodata .nav-status__label { color: var(--color-text-muted); font-weight: 500; }
+.status-dot--nodata { background: #A8988A; box-shadow: none; }
 
 /* ── 16. BUTTONS ──────────────────────────────────────────────────── */
 .btn {
@@ -1143,6 +1149,23 @@ a { color: var(--color-forest-text); }
 .site-footer__name { font-size: var(--text-sm); font-weight: 700; line-height: 1.2; color: #fff; }
 .site-footer__area { margin-top: 1px; font-size: var(--text-xs); line-height: 1.25; color: #D9C8B0; }
 .site-footer :focus-visible { outline-color: #F5F0E8; }
+/* ลิงก์หน้าช่างเทคนิค — เล็กและไม่แย่งความสนใจจากเมนูหลัก */
+.site-footer__link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  color: #D9C8B0;
+  font-size: var(--text-xs);
+  text-decoration: underline;
+  text-decoration-color: rgba(217, 200, 176, 0.45);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
+}
+.site-footer__link:hover,
+.site-footer__link[aria-current="page"] { color: #fff; text-decoration-color: #fff; }
 
 /* ── 19. HERO + LANDING ───────────────────────────────────────────── */
 .hero { padding: var(--space-8) 0 var(--space-6); overflow: hidden; }
@@ -1327,8 +1350,8 @@ a { color: var(--color-forest-text); }
 
 /* ── 22. RESPONSIVE (กลาง: แท็บเล็ต + มือถือ) ─────────────────────── */
 @media (max-width: 1023px) {
-  .site-header__inner { gap: var(--space-2); }
-  .site-status__meta { padding: 0 10px; }
+  .site-header__inner { column-gap: var(--space-3); }
+  .brand__area { display: none; }
   .hero__inner { grid-template-columns: 1fr; gap: var(--space-4); }
   .hero__art { min-height: 300px; order: -1; }
   .hero__disc { width: 260px; }
@@ -1336,51 +1359,26 @@ a { color: var(--color-forest-text); }
 }
 
 @media (max-width: 767px) {
-  .site-header__inner { grid-template-columns: 1fr auto; padding: 6px var(--space-2); min-height: 56px; }
-  .site-nav { display: none; }
-  .bottom-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 120;
+  /* มือถือ: แถวบน = โลโก้ + สถานะ, แถวล่าง = แท็บ 2 เมนู (ไม่มี Bottom Tab Bar — เมนูมีแค่ 2 ปลายทาง)
+     header ไม่ติดจอ เพื่อคืนพื้นที่ให้เนื้อหา; สถานะสดยังอยู่ในการ์ดสรุปของแต่ละหน้า */
+  .site-header { position: relative; }
+  .site-header__inner {
+    height: auto;
+    padding: 0 var(--space-2);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand status" "nav nav";
+    column-gap: var(--space-1);
+  }
+  .brand { min-height: 56px; }
+  .site-nav {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
-    background: rgba(253, 250, 245, 0.96);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-top: 1px solid var(--color-border-strong);
-    padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 -4px 16px rgba(28, 16, 8, 0.06);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin: 0 calc(-1 * var(--space-2));
+    border-top: 1px solid var(--color-border);
   }
-  .bottom-nav__link {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    min-height: 48px;
-    padding: 4px 6px;
-    border-radius: var(--radius-md);
-    color: var(--color-text-muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: color var(--transition-fast), background var(--transition-fast);
-  }
-  .bottom-nav__link .icon { width: 20px; height: 20px; }
-  .bottom-nav__link--active {
-    color: var(--color-brand);
-    background: rgba(107, 66, 38, 0.10);
-  }
-  .site-status__meta { min-height: 32px; padding: 0 10px; }
-  .site-status__meta-label { display: none; }
-  .brand { gap: 10px; }
-  .brand__mark { width: 32px; height: 32px; }
-  .brand__name { font-size: var(--text-base); }
-  .site-status__pill { min-height: 32px; padding: 0 10px; }
+  .site-nav__link { min-height: 44px; }
+  .site-nav__link::after { left: 25%; right: 25%; }
 
   .hero { padding: var(--space-4) 0 var(--space-3); }
   .hero__title { margin-top: var(--space-2); }
@@ -1399,10 +1397,10 @@ a { color: var(--color-forest-text); }
 }
 
 @media (max-width: 480px) {
-  .brand__area { display: none; }
-  .site-status__meta { display: none; }
-  .site-header__inner { gap: var(--space-1); }
-  .site-status__pill { max-width: 11em; font-size: var(--text-xs); }
+  .nav-status { padding: 0 10px; gap: 6px; }
+  .nav-status__time::before { margin-right: 6px; }
+  .nav-status__time-long { display: none; }
+  .nav-status__time-short { display: inline; }
   .stat-card { column-gap: 8px; }
   .stat-card .status-badge { max-width: 7.5em; }
   .hero__chip--co2 { left: -4px; }

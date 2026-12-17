@@ -187,6 +187,16 @@
     return duration(seconds) + 'ที่แล้ว';
   }
 
+  // แบบสั้นสำหรับพื้นที่แคบ (ป้ายสถานะบน navbar มือถือ): "เมื่อสักครู่" / "33 วิ" / "5 นาที" / "2 ชม." / "3 วัน"
+  function relativeTimeShort(iso, nowMs) {
+    var seconds = Math.max(0, Math.round((nowMs - new Date(iso).getTime()) / 1000));
+    if (seconds < 10) return 'เมื่อสักครู่';
+    if (seconds < 60) return seconds + ' วิ';
+    if (seconds < 3600) return Math.floor(seconds / 60) + ' นาที';
+    if (seconds < 172800) return Math.floor(seconds / 3600) + ' ชม.';
+    return Math.floor(seconds / 86400) + ' วัน';
+  }
+
   /* ── เกจช่วงปกติ ──────────────────────────────────────────────────
      สเกลของแต่ละค่า (ซ้ายสุด–ขวาสุดของแถบ) ตั้งให้ช่วงปกติอยู่กลางๆ และเห็นว่าห่างจากขอบแค่ไหน */
   var GAUGE_SCALE = { co2: [0, 2000], temperature: [15, 40], humidity: [50, 100] };
@@ -352,6 +362,7 @@
     shortTime: shortTime,
     duration: duration,
     relativeTime: relativeTime,
+    relativeTimeShort: relativeTimeShort,
     gauge: gauge,
     normalRange: normalRange,
     summary: summary,

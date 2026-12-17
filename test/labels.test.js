@@ -118,3 +118,13 @@ test('2D greenhouse mistDensity and physical thermometerLevel align with mushroo
   assert.equal(hotTherm.zone, 'too_hot');
   assert.ok(coldTherm.fillPct < goodTherm.fillPct && goodTherm.fillPct < hotTherm.fillPct);
 });
+
+test('relativeTimeShort keeps navbar status compact on phones', () => {
+  const now = Date.parse('2026-12-17T07:00:00Z');
+  const ago = (s) => new Date(now - s * 1000).toISOString();
+  assert.equal(labels.relativeTimeShort(ago(3), now), 'เมื่อสักครู่');
+  assert.equal(labels.relativeTimeShort(ago(33), now), '33 วิ');
+  assert.equal(labels.relativeTimeShort(ago(5 * 60 + 9), now), '5 นาที');
+  assert.equal(labels.relativeTimeShort(ago(2 * 3600), now), '2 ชม.');
+  assert.equal(labels.relativeTimeShort(ago(3 * 86400), now), '3 วัน');
+});

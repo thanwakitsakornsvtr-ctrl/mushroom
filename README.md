@@ -25,7 +25,15 @@ src/
 public/                     # CSS, JavaScript, รูป และ manifest
 views/                      # EJS templates และ partials
 test/                       # Function, validation, API, SSE และหน้าเว็บ
+scripts/                    # เครื่องมือตอนพัฒนา เช่น ตัวจำลอง ESP32
+docs/                       # คู่มือ deploy และการอัปขึ้น GitHub
+deploy/                     # config สำหรับ PM2 (Docker/Railway อยู่ที่ root เพราะเครื่องมืออ่านจากตรงนั้น)
+data/, logs/                # ฐานข้อมูลและ log ตอนรัน (ไม่อยู่ใน Git)
 ```
+
+ไฟล์ที่ root มีเฉพาะสิ่งที่เครื่องมือต้องหาเจอที่ root:
+`package.json`, `Dockerfile`, `docker-compose.yml`, `railway.json`, `.env.example`
+และ dotfiles ของ Git/Docker/GitHub
 
 ในแต่ละโมดูล ไฟล์มีหน้าที่ดังนี้ โดยเพิ่มเฉพาะไฟล์ที่โมดูลนั้นต้องใช้:
 
@@ -106,11 +114,18 @@ cp .env.example .env
 npm run dev
 ```
 
+ป้อนข้อมูลจำลองแทน ESP32 จริงได้ใน terminal อีกหน้าต่าง
+(`--mode=good`, `misting`, `hot`, `cold` หรือไม่ใส่เพื่อวนทุกสถานการณ์):
+
+```bash
+npm run simulate
+```
+
 เปิด `http://localhost:8083/` และตรวจสถานะที่ `http://localhost:8083/healthz`
 หาก clone ไว้แล้ว ให้เริ่มจาก `npm ci` ภายใน root ของ repo เว็บ
 
-`npm start` เปิดแอปผ่าน `src/server.js` เช่นเดียวกับ Docker และ PM2
-อ่านวิธี deploy ได้ที่ [VPS_DEPLOY.md](VPS_DEPLOY.md) และ [RAILWAY_DEPLOY.md](RAILWAY_DEPLOY.md)
+`npm start` เปิดแอปผ่าน `src/server.js` เช่นเดียวกับ Docker และ PM2 (`pm2 start deploy/ecosystem.config.js`)
+อ่านวิธี deploy ได้ที่ [docs/deploy-vps.md](docs/deploy-vps.md) และ [docs/deploy-railway.md](docs/deploy-railway.md)
 
 ## ทดสอบ
 
@@ -129,14 +144,14 @@ API key, HTTP response, SSE, หน้าเว็บ, rate limit และก�
 
 Repo นี้มีไฟล์ของ `mushroom-web` อยู่ที่ root โดยตรง
 เช่น `package.json`, `src/`, `views/` และ `public/`
-firmware ESP32 อยู่แยกจาก repo นี้
+firmware ESP32 อยู่แยกจาก repo นี้ (โฟลเดอร์ `mushroom-esp32/` ในเครื่องถูกกันไว้ใน `.gitignore` เพราะมีรหัสผ่าน)
 
 [GitHub Actions](.github/workflows/ci.yml) รันเมื่อ push, เปิด/อัปเดต pull request
 หรือสั่งรันเอง โดยติดตั้งจาก `package-lock.json` ด้วย `npm ci`
 และรันเทสบน Node.js 22 กับ 24 เมื่อเทสผ่านทั้งสองรุ่นจึงตรวจ Docker build
 ใช้สิทธิ์ `contents: read` และไม่ต้องตั้ง repository secrets สำหรับเทส
 
-ดูขั้นตอนตรวจงานและอัปขึ้น remote ด้วยตัวเองที่ [GITHUB_UPLOAD.md](GITHUB_UPLOAD.md)
+ดูขั้นตอนตรวจงานและอัปขึ้น remote ด้วยตัวเองที่ [docs/github-upload.md](docs/github-upload.md)
 
 ## ไฟล์ runtime และการเก็บกวาด
 

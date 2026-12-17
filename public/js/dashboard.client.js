@@ -40,9 +40,6 @@
   (initialData.plugs || []).forEach(function (p) { plugsByDevice[p.device] = p; });
 
   /* ── DOM References ─────────────────────────────────────────────── */
-  var connectionDot   = document.getElementById('connection-dot');
-  var connectionLabel = document.getElementById('connection-label');
-  var navLastUpdated  = document.getElementById('nav-last-updated');
   var readingLastUpdated = document.getElementById('reading-last-updated');
   var historyTableBody = document.getElementById('history-table-body');
   var summaryEl       = document.getElementById('status-summary');
@@ -58,16 +55,17 @@
     return td;
   }
 
-  /* ── Connection State ───────────────────────────────────────────── */
-  function setConnectionState(online) {
-    connectionDot.classList.toggle('status-dot--online', online && streamConnected);
-    connectionDot.classList.toggle('status-dot--offline', !online || !streamConnected);
-    connectionLabel.textContent = Labels.connection({ hasData: !!latestReading, online: online, connected: streamConnected });
+  /* ── Connection State (navbar วาดโดย /js/nav-status.js — หน้านี้แค่ส่งข้อมูลสดให้) ── */
+  if (window.NavStatus) window.NavStatus.useExternalFeed();
+
+  function setConnectionState() {
+    if (!window.NavStatus) return;
+    window.NavStatus.update({ lastReadingAt: lastReadingAt, connected: streamConnected });
   }
 
   /* "x นาทีที่แล้ว" ต้องนับใหม่เรื่อยๆ — เรียกจาก refreshLiveness ทุก 5 วิ */
   function renderLastUpdated() {
-    [navLastUpdated, readingLastUpdated].forEach(function (element) {
+    [readingLastUpdated].forEach(function (element) {
       if (!element) return;
       element.textContent = lastReadingAt ? Labels.relativeTime(lastReadingAt, serverNow()) : 'ยังไม่มีข้อมูล';
       if (lastReadingAt) {

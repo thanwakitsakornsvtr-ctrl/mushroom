@@ -19,9 +19,17 @@ const readLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// history คืนข้อมูลดิบได้ถึงหลายพันแถว — จำกัดถี่กว่า endpoint อ่านทั่วไป
+const historyLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 router.post('/readings', ingestLimiter, apiKeyAuth, controller.createReading);
 router.get('/latest', readLimiter, controller.getLatest);
-router.get('/history', readLimiter, controller.getHistory);
+router.get('/history', historyLimiter, controller.getHistory);
 router.get('/events', controller.streamEvents);
 
 module.exports = router;

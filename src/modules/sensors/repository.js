@@ -18,11 +18,16 @@ const latestStmt = db.prepare(`
   LIMIT 1
 `);
 
+// จำกัดจำนวนแถวที่ส่งกลับ — ESP32 ส่งถี่มาก (หลายหมื่นแถว/วัน) ถ้าคืนข้อมูลดิบทั้งช่วง
+// 7 วันจะได้ JSON หลายสิบ MB และบล็อก event loop ทั้งเซิร์ฟเวอร์ จึงเอาเฉพาะ N แถวล่าสุดในช่วงนั้น
 const historyStmt = db.prepare(`
-  SELECT ${SELECT_COLS}
-  FROM readings
-  WHERE created_at >= ?
-  ORDER BY id ASC
+  SELECT * FROM (
+    SELECT ${SELECT_COLS}
+    FROM readings
+    WHERE created_at >= ?
+    ORDER BY id DESC
+    LIMIT ?
+  ) ORDER BY id ASC
 `);
 
 const statsStmt = db.prepare(`
@@ -86,8 +91,8 @@ function getLatest() {
   return latestStmt.get() ?? null;
 }
 
-function getHistorySince(isoTimestamp) {
-  return historyStmt.all(isoTimestamp);
+function getHistorySince(isoTimestamp, limit) {
+  return historyStmt.all(isoTimestamp, limit);
 }
 
 function getStatsSince(isoTimestamp) {

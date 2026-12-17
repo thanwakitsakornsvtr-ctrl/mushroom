@@ -11,6 +11,7 @@ backups
 test
 deploy
 scripts
+mushroom-esp32
 *.log
 coverage
 .nyc_output

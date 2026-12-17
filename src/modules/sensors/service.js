@@ -30,7 +30,7 @@ let lastBroadcastAt = 0;
 
 function recordReading(input) {
   const reading = repo.insertReading(input);
-  logger.info('Reading stored', { id: reading.id, deviceId: reading.deviceId });
+  logger.debug('Reading stored', { id: reading.id, deviceId: reading.deviceId });
   const enriched = withStatus(reading);
   // ESP32 ส่งทุก 2 วิ แต่หน้าเว็บไม่จำเป็นต้องขยับถี่ขนาดนั้น — ส่งต่อให้ browser ไม่เกิน 1 ครั้ง/
   // READING_BROADCAST_MS ลดงาน render บนมือถือสเปคต่ำและเน็ตมือถือของผู้ใช้ (DB ยังเก็บครบทุกค่า)
@@ -49,9 +49,12 @@ function getLatestWithStatus() {
   return { ...enriched, online: isOnline(reading) };
 }
 
-function getHistory(hours) {
+// เพดานจำนวนแถวของ GET /api/sensors/history (ข้อมูลดิบ) — ใช้กราฟยาวๆ ให้ใช้ getChartSeries แทน
+const HISTORY_MAX_ROWS = 2000;
+
+function getHistory(hours, limit = HISTORY_MAX_ROWS) {
   const since = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
-  return repo.getHistorySince(since).map(withStatus);
+  return repo.getHistorySince(since, limit).map(withStatus);
 }
 
 // จุดกราฟย้อนหลัง (เฉลี่ยช่วงละ CHART_BUCKET_SECONDS) — 24 ชม. = 288 จุด
@@ -79,5 +82,6 @@ module.exports = {
   getRecent,
   getStats,
   CHART_BUCKET_SECONDS,
+  HISTORY_MAX_ROWS,
   isOnline,
 };

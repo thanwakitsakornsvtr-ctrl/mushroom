@@ -1,7 +1,8 @@
 const logger = require('../utils/logger');
 
 function notFoundHandler(req, res) {
-  if (req.accepts('html')) {
+  // API ตอบ JSON เสมอ แม้ client ส่ง Accept: */* (เช่น ESP32 / curl)
+  if (!req.originalUrl.startsWith('/api/') && req.accepts('html')) {
     return res.status(404).render('error', { title: 'ไม่พบหน้านี้', robots: 'noindex', message: 'ไม่พบหน้าที่คุณต้องการ', status: 404 });
   }
   res.status(404).json({ error: 'Not found' });

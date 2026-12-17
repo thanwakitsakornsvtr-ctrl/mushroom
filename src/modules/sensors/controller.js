@@ -23,7 +23,9 @@ const getLatest = asyncHandler(async (req, res) => {
 
 const getHistory = asyncHandler(async (req, res) => {
   const hours = Math.min(Math.max(Number(req.query.hours) || 24, 1), 168);
-  res.json({ hours, readings: sensorService.getHistory(hours) });
+  const readings = sensorService.getHistory(hours);
+  const limit = sensorService.HISTORY_MAX_ROWS;
+  res.json({ hours, limit, truncated: readings.length >= limit, readings });
 });
 
 function streamEvents(req, res) {

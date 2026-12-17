@@ -65,6 +65,12 @@ test('history filters by age while recent readings keep newest-first order and l
   assert.equal(sensors.getHistory(24)[1].status.co2, 'high');
 });
 
+test('history keeps only the newest rows up to the limit, oldest first', () => {
+  const ids = [1, 2, 3, 4].map((n) => sensors.recordReading({ ...reading, co2: 800 + n }).id);
+  assert.deepEqual(sensors.getHistory(24, 2).map((r) => r.id), ids.slice(2));
+  assert.equal(sensors.HISTORY_MAX_ROWS, 2000);
+});
+
 test('statistics and chart buckets retain averages, rounding and sample counts', () => {
   const bucketStart = Math.floor((Date.now() - 600000) / 300000) * 300000;
   for (const [offset, co2, temperature, humidity, sht40Temperature, sht40Humidity] of [

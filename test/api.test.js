@@ -31,7 +31,7 @@ async function request(path, body, key = 'test-only-key') {
 
 test('empty APIs retain their existing response shapes', async () => {
   assert.deepEqual(await request('/api/sensors/latest'), { status: 404, body: { error: 'No readings yet' } });
-  assert.deepEqual((await request('/api/sensors/history')).body, { hours: 24, readings: [] });
+  assert.deepEqual((await request('/api/sensors/history')).body, { hours: 24, limit: 2000, truncated: false, readings: [] });
   assert.deepEqual((await request('/api/system/decisions')).body, { hours: 24, decisions: [] });
   assert.deepEqual((await request('/api/system/actuators')).body, { actuators: [] });
   const { body } = await request('/api/system/plugs');
@@ -58,6 +58,12 @@ test('invalid device payloads return validation errors without writing any rows'
   for (const table of ['readings', 'control_decisions', 'actuator_events', 'plug_status']) {
     assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 0);
   }
+});
+
+test('unknown API paths answer JSON 404 even for clients that accept anything', async () => {
+  const response = await fetch(`${base}/api/does-not-exist`, { headers: { accept: '*/*' } });
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), { error: 'Not found' });
 });
 
 test('reading ingest, latest and history preserve values, classifications and device defaults', async () => {

@@ -25,6 +25,9 @@ playwright-report/
 *.log
 npm-debug.log*
 
+# ESP32 firmware: contains WiFi, Tapo and device API credentials — keep out of this repo
+/mushroom-esp32/
+
 # Local tooling and credentials
 /.agents/
 /.codex/

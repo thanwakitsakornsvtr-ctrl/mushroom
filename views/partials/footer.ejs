@@ -6,6 +6,8 @@
       <p class="site-footer__area"><%= site.areaFull %> · คุมความชื้นอัตโนมัติ</p>
     </div>
     <% var _onMonitoring = typeof activePage !== 'undefined' && activePage === 'monitoring'; %>
-    <a class="site-footer__link" href="/monitoring"<%- _onMonitoring ? ' aria-current="page"' : '' %>>ระบบช่าง</a>
+    <a class="site-footer__link" href="/monitoring" aria-label="ระบบช่าง" title="ระบบช่าง"<%- _onMonitoring ? ' aria-current="page"' : '' %>>
+      <svg class="icon site-footer__icon" aria-hidden="true"><use href="#i-gear"></use></svg>
+    </a>
   </div>
 </footer>

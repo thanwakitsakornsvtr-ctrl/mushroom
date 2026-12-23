@@ -108,12 +108,14 @@ test('navbar keeps two farmer destinations, live status on every page, technicia
     const { res, body } = await get(path);
     assert.equal(res.status, 200, path);
     const nav = body.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0];
-    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/', '/learn'], path);
+    assert.deepEqual([...nav.matchAll(/<a [^>]*?href="([^"]+)"/g)].map((m) => m[1]), ['/', '/learn'], path);
     if (active) assert.match(nav, new RegExp(`href="${active}" class="site-nav__link site-nav__link--active" aria-current="page"`), path);
     else assert.doesNotMatch(nav, /aria-current/, path);
     assert.doesNotMatch(body, /class="bottom-nav"/, path);
+    assert.match(body, /id="nav-toggle"[^>]*aria-expanded="false"/, path);
+    assert.match(body, /id="nav-backdrop"/, path);
     assert.match(body, /id="nav-status"[^>]*data-offline-seconds="\d+"/, path);
-    assert.match(body, /<script src="\/js\/labels\.js\?v=[^"]+" defer><\/script>\s*<script src="\/js\/nav-status\.js/, path);
+    assert.match(body, /<script src="\/js\/labels\.js\?v=[^"]+" defer><\/script>\s*<script src="\/js\/nav-drawer\.js\?v=[^"]+" defer><\/script>\s*<script src="\/js\/nav-status\.js/, path);
     assert.equal((body.match(/\/js\/labels\.js/g) || []).length, 1, `${path} loads labels.js once`);
     const footer = body.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0];
     assert.match(footer, /class="site-footer__link" href="\/monitoring"/, path);

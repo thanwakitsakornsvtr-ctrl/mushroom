@@ -4,8 +4,8 @@
   var _active = typeof activePage !== 'undefined' ? activePage : 'dashboard';
   var _state = !navLastUpdated ? 'nodata' : (navOnline ? 'online' : 'offline');
   var _links = [
-    { key: 'dashboard', href: '/', label: 'ภาพรวม' },
-    { key: 'learn', href: '/learn', label: 'ความรู้เห็ด' },
+    { key: 'dashboard', href: '/', label: 'ภาพรวม', icon: 'i-home' },
+    { key: 'learn', href: '/learn', label: 'ความรู้เห็ด', icon: 'i-book' },
   ];
 %>
 <%- include('icons') %>
@@ -21,12 +21,6 @@
       </span>
     </a>
 
-    <nav class="site-nav" aria-label="เมนูหลัก">
-      <% _links.forEach(function (link) { var on = _active === link.key; %>
-      <a href="<%= link.href %>" class="site-nav__link<%= on ? ' site-nav__link--active' : '' %>"<%- on ? ' aria-current="page"' : '' %>><%= link.label %></a>
-      <% }); %>
-    </nav>
-
     <div class="nav-status nav-status--<%= _state %>" id="nav-status"
          data-last-reading="<%= navLastUpdated || '' %>"
          data-offline-seconds="<%= navOfflineSeconds %>"
@@ -39,7 +33,28 @@
       <time class="nav-status__time" id="nav-last-updated" hidden><span class="nav-status__time-long"></span><span class="nav-status__time-short" aria-hidden="true"></span></time>
       <% } %>
     </div>
+
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="เปิดเมนู">
+      <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+
+    <nav class="site-nav" id="site-nav" aria-label="เมนูหลัก">
+      <div class="site-nav__head">
+        <span class="site-nav__title">เมนู</span>
+        <button type="button" class="nav-close" id="nav-close" aria-label="ปิดเมนู">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <% _links.forEach(function (link) { var on = _active === link.key; %>
+      <a href="<%= link.href %>" class="site-nav__link<%= on ? ' site-nav__link--active' : '' %>"<%- on ? ' aria-current="page"' : '' %>>
+        <svg class="icon site-nav__icon" aria-hidden="true"><use href="#<%= link.icon %>"></use></svg>
+        <span class="site-nav__label"><%= link.label %></span>
+      </a>
+      <% }); %>
+    </nav>
   </div>
+  <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
 </header>
 <script src="/js/labels.js?v=<%= assetVersion %>" defer></script>
+<script src="/js/nav-drawer.js?v=<%= assetVersion %>" defer></script>
 <script src="/js/nav-status.js?v=<%= assetVersion %>" defer></script>

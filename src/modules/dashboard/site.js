@@ -19,7 +19,7 @@ module.exports = {
   description: 'โรงเห็ดนางฟ้า อำเภอกันทรลักษ์ จังหวัดศรีสะเกษ — เพาะเห็ดในโรงเรือนที่วัดคาร์บอนไดออกไซด์ อุณหภูมิ และความชื้นในอากาศ พร้อมระบบดูแลสภาพโรงเรือนอัตโนมัติ',
   baseUrl: config.siteUrl,
   locale: 'th_TH',
-  themeColor: '#F5F0E8',
+  themeColor: '#EADFCB',
   contact: {
     address: env('FARM_ADDRESS'),
     phone,

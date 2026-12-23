@@ -1,9 +1,13 @@
 const logger = require('../utils/logger');
 
 function notFoundHandler(req, res) {
+  // ไฟล์ที่ไม่มี (.js .css .png ...) ตอบสั้นๆ ไม่ต้องเรนเดอร์หน้า HTML เต็มหน้า
+  if (!req.originalUrl.startsWith('/api/') && /\.[a-z0-9]{1,8}(\?.*)?$/i.test(req.originalUrl)) {
+    return res.status(404).type('text/plain; charset=utf-8').send('Not found');
+  }
   // API ตอบ JSON เสมอ แม้ client ส่ง Accept: */* (เช่น ESP32 / curl)
   if (!req.originalUrl.startsWith('/api/') && req.accepts('html')) {
-    return res.status(404).render('error', { title: 'ไม่พบหน้านี้', robots: 'noindex', message: 'ไม่พบหน้าที่คุณต้องการ', status: 404 });
+    return res.status(404).render('error', { title: 'ไม่พบหน้านี้', robots: 'noindex', message: 'ไม่พบหน้าที่คุณต้องการ', status: 404, activePage: null });
   }
   res.status(404).json({ error: 'Not found' });
 }
@@ -22,6 +26,7 @@ function errorHandler(err, req, res, next) {
     robots: 'noindex',
     message: status === 500 ? 'เกิดข้อผิดพลาดภายในระบบ กรุณาลองใหม่อีกครั้ง' : err.message,
     status,
+    activePage: null,
   });
 }
 

@@ -16,7 +16,8 @@ const createReading = asyncHandler(async (req, res) => {
 const getLatest = asyncHandler(async (req, res) => {
   const latest = sensorService.getLatestWithStatus();
   if (!latest) {
-    return res.status(404).json({ error: 'No readings yet' });
+    // ยังไม่มีข้อมูลไม่ใช่ข้อผิดพลาด — 204 กัน console แดงตอนระบบเพิ่งเริ่ม
+    return res.status(204).end();
   }
   res.json({ ...latest, deviceOfflineSeconds: config.deviceOfflineSeconds });
 });

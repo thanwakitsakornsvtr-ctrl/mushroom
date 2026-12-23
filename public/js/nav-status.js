@@ -77,7 +77,7 @@
     if (document.hidden || typeof fetch !== 'function') return;
     fetch('/api/sensors/latest', { cache: 'no-store' })
       .then(function (response) {
-        if (response.status === 404) return { createdAt: null };
+        if (response.status === 204 || response.status === 404) return { createdAt: null };
         return response.ok ? response.json() : null;
       })
       .then(function (reading) {

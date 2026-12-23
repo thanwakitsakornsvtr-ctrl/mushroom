@@ -7,6 +7,7 @@ const labels = require('../../../public/js/labels');
 const { controlLogic } = systemService;
 const asyncHandler = require('../../shared/utils/asyncHandler');
 const site = require('./site');
+const { safeLatest } = require('./navLocals');
 
 // จำนวนแถวในตาราง "ประวัติล่าสุด" (ฝั่ง browser ใช้ค่าเดียวกันตอนเพิ่มแถวสด)
 const TABLE_ROWS = 5;
@@ -71,7 +72,7 @@ const renderMonitoring = asyncHandler(async (req, res) => {
 });
 
 const renderLearn = asyncHandler(async (req, res) => {
-  const latest = sensorService.getLatestWithStatus();
+  const latest = safeLatest();
 
   res.render('learn', {
     title: 'ความรู้เรื่องเห็ดนางฟ้า',

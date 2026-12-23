@@ -50,3 +50,16 @@
 
 <!-- Main stylesheet -->
 <link rel="stylesheet" href="/css/style.css?v=<%= assetVersion %>" />
+<%# ไม่มี JavaScript: drawer เมนูมือถือเปิดไม่ได้ → แสดงเมนูเป็นแถวใต้แถบบนแทน %>
+<noscript><style>
+  @media (max-width: 767px) {
+    .nav-toggle, .nav-backdrop, .site-nav__head { display: none; }
+    .site-header__inner { height: auto; padding-bottom: var(--space-1); }
+    .site-nav {
+      position: static; grid-column: 1 / -1; width: auto; padding: 0; gap: var(--space-1);
+      flex-direction: row; transform: none; visibility: visible; background: transparent;
+      border: 0; box-shadow: none; overflow: visible;
+    }
+    .site-nav__link { flex: 1 1 0; justify-content: center; opacity: 1; transform: none; min-height: 44px; }
+  }
+</style></noscript>

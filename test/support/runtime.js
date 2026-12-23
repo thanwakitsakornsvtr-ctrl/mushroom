@@ -47,7 +47,7 @@ module.exports = function createRuntime() {
         });
       }
       await Promise.all(closedSockets);
-      require('../../src/shared/db').close();
+      try { require('../../src/shared/db').close(); } catch (_) { /* a test may have closed it on purpose */ }
       const logger = require('../../src/shared/utils/logger');
       const finished = once(logger, 'finish');
       logger.end();

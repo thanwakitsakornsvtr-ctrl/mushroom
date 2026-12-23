@@ -126,27 +126,27 @@
         <summary class="research__summary">
           <span>
             <span class="panel__title" id="chart-heading">ย้อนหลัง 24 ชั่วโมง</span>
-            <span class="panel__subtitle">กราฟแนวโน้มอุณหภูมิ ความชื้น และอากาศ เฉลี่ยทุก <%= Math.round(chartBucketSeconds / 60) %> นาที</span>
+            <span class="panel__subtitle">กราฟแนวโน้มทีละค่า (อุณหภูมิ ความชื้น อากาศ) เฉลี่ยทุก <%= Math.round(chartBucketSeconds / 60) %> นาที</span>
           </span>
           <svg class="icon research__chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
         </summary>
         <div class="research__body">
-          <div class="legend" role="list" aria-label="คำอธิบายเส้นกราฟ">
-            <div class="legend__item" role="listitem">
-              <span class="legend__dot legend__dot--temperature" aria-hidden="true"></span>
-              <span>อุณหภูมิ (°C)</span>
-            </div>
-            <div class="legend__item" role="listitem">
-              <span class="legend__dot legend__dot--humidity" aria-hidden="true"></span>
-              <span>ความชื้นสัมพัทธ์ (%)</span>
-            </div>
-            <div class="legend__item" role="listitem">
-              <span class="legend__dot legend__dot--co2" aria-hidden="true"></span>
-              <span>อากาศ CO₂ (ppm)</span>
-            </div>
+          <div class="metric-tabs" role="tablist" aria-label="เลือกค่าที่ต้องการดูกราฟ">
+            <button type="button" class="metric-tab metric-tab--temperature" role="tab" id="chart-tab-temperature" data-chart-metric="temperature" aria-selected="true" aria-controls="chart-panel">
+              <span class="metric-tab__dot" aria-hidden="true"></span>อุณหภูมิ
+            </button>
+            <button type="button" class="metric-tab metric-tab--humidity" role="tab" id="chart-tab-humidity" data-chart-metric="humidity" aria-selected="false" tabindex="-1" aria-controls="chart-panel">
+              <span class="metric-tab__dot" aria-hidden="true"></span>ความชื้น
+            </button>
+            <button type="button" class="metric-tab metric-tab--co2" role="tab" id="chart-tab-co2" data-chart-metric="co2" aria-selected="false" tabindex="-1" aria-controls="chart-panel">
+              <span class="metric-tab__dot" aria-hidden="true"></span>อากาศ (CO₂)
+            </button>
           </div>
-          <div class="chart-wrap">
-            <canvas id="history-chart" role="img" aria-label="กราฟค่าที่วัดได้ย้อนหลัง 24 ชั่วโมง" aria-describedby="chart-summary"></canvas>
+          <p class="chart-range" id="chart-range" aria-live="polite"></p>
+          <div class="chart-wrap" id="chart-panel" role="tabpanel" aria-labelledby="chart-tab-temperature">
+            <p class="chart-notice" id="chart-notice" role="status" hidden></p>
+            <noscript><p class="chart-notice chart-notice--fail">ต้องเปิด JavaScript เพื่อดูกราฟ — ดูตัวเลขย้อนหลังได้จากตาราง "ประวัติล่าสุด" ด้านล่าง</p></noscript>
+            <canvas id="history-chart" role="img" aria-label="กราฟอุณหภูมิย้อนหลัง 24 ชั่วโมง" aria-describedby="chart-summary"></canvas>
             <p class="sr-only" id="chart-summary">
               <% if (stats && stats.minCo2 !== null && stats.minCo2 !== undefined) { %>
                 ช่วง 24 ชั่วโมงที่ผ่านมา CO₂ อยู่ระหว่าง <%= stats.minCo2 %> ถึง <%= stats.maxCo2 %> ppm, อุณหภูมิ <%= stats.minTemperature %> ถึง <%= stats.maxTemperature %> °C, ความชื้น <%= stats.minHumidity %> ถึง <%= stats.maxHumidity %> %

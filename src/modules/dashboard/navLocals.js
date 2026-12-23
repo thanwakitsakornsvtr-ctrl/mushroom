@@ -11,9 +11,20 @@
 const sensorService = require('../sensors');
 const labels = require('../../../public/js/labels');
 const config = require('../../shared/config');
+const logger = require('../../shared/utils/logger');
 
-module.exports = function navLocals(req, res, next) {
-  const latest = sensorService.getLatestWithStatus();
+// ฐานข้อมูลมีปัญหา → navbar ถอยไปแสดง "ไม่มีข้อมูล" แทนที่จะล้มทั้งเว็บ (หน้าความรู้/หน้าข้อผิดพลาดยังเปิดได้)
+function safeLatest() {
+  try {
+    return sensorService.getLatestWithStatus();
+  } catch (err) {
+    logger.warn('navLocals: cannot read latest reading', { error: err.message });
+    return null;
+  }
+}
+
+function navLocals(req, res, next) {
+  const latest = safeLatest();
   res.locals.navOnline      = latest ? latest.online : false;
   res.locals.navLastUpdated = latest ? latest.createdAt : null;
   res.locals.navOfflineSeconds = config.deviceOfflineSeconds;
@@ -22,4 +33,7 @@ module.exports = function navLocals(req, res, next) {
   res.locals.navUpdatedFull = latest ? labels.fullTime(latest.createdAt) : '';
   res.locals.navConnectionText = labels.connection({ hasData: !!latest, online: !!latest && latest.online });
   next();
-};
+}
+
+navLocals.safeLatest = safeLatest;
+module.exports = navLocals;

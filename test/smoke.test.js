@@ -174,3 +174,34 @@ test('rate limiting uses the client IP forwarded by the trusted proxy', async ()
   assert.equal((await get('/api/sensors/latest', { headers })).res.status, 429);
   assert.equal((await get('/api/sensors/latest', { headers: { 'x-forwarded-for': '203.0.113.11' } })).res.status, 200);
 });
+
+test('error pages keep the navbar and footer and offer a way back', async () => {
+  const { res, body } = await get('/does-not-exist', { headers: { accept: 'text/html' } });
+  assert.equal(res.status, 404);
+  assert.match(body, /class="site-header"/);
+  assert.match(body, /class="site-footer"/);
+  assert.match(body, /class="btn">กลับไปดูสภาพโรงเรือน/);
+  assert.doesNotMatch(body, /aria-current="page"/, 'no menu item is marked active on an error page');
+});
+
+test('missing static files answer a short plain 404 instead of a full HTML page', async () => {
+  for (const path of ['/js/missing.js', '/css/nope.css', '/img/none.png']) {
+    const { res, body } = await get(path, { headers: { accept: 'text/html' } });
+    assert.equal(res.status, 404, path);
+    assert.match(res.headers.get('content-type'), /text\/plain/, path);
+    assert.equal(body, 'Not found');
+  }
+});
+
+test('health check reports database status as JSON', async () => {
+  const { res, body } = await get('/healthz');
+  assert.equal(res.status, 200);
+  assert.equal(JSON.parse(body).db, 'ok');
+});
+
+test('dashboard degrades with no-JS menu fallback and chart notice placeholders', async () => {
+  const { body } = await get('/');
+  assert.match(body, /<noscript><style>[\s\S]*\.site-nav/);
+  assert.match(body, /id="chart-notice"[^>]*hidden/);
+  assert.match(body, /ต้องเปิด JavaScript เพื่อดูกราฟ/);
+});

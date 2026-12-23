@@ -30,7 +30,9 @@ async function request(path, body, key = 'test-only-key') {
 }
 
 test('empty APIs retain their existing response shapes', async () => {
-  assert.deepEqual(await request('/api/sensors/latest'), { status: 404, body: { error: 'No readings yet' } });
+  const empty = await fetch(base + '/api/sensors/latest');
+  assert.equal(empty.status, 204, 'no readings yet is not an error');
+  assert.equal(await empty.text(), '');
   assert.deepEqual((await request('/api/sensors/history')).body, { hours: 24, limit: 2000, truncated: false, readings: [] });
   assert.deepEqual((await request('/api/system/decisions')).body, { hours: 24, decisions: [] });
   assert.deepEqual((await request('/api/system/actuators')).body, { actuators: [] });

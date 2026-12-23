@@ -4,6 +4,8 @@
 <%- include('partials/head', { title: title }) %>
 </head>
 <body>
+  <%# navbar ต้องใช้ค่าจาก navLocals — ถ้าข้อผิดพลาดเกิดก่อน middleware นั้น (เช่น JSON พัง) ให้ข้าม ไม่ให้หน้าข้อผิดพลาดพังซ้อน %>
+  <% if (locals.navConnectionText !== undefined) { %><%- include('partials/navbar') %><% } %>
   <main class="error-page" id="main-content">
     <img src="/img/logo-mark.png?v=<%= assetVersion %>" alt="" width="96" height="96" />
     <p class="error-page__code"><%= status %></p>
@@ -11,7 +13,9 @@
     <p class="error-page__hint"><%= status === 404 ? 'หน้านี้อาจถูกย้ายหรือพิมพ์ที่อยู่ผิด กลับไปดูสภาพโรงเรือนได้จากปุ่มด้านล่าง' : 'ลองโหลดหน้านี้ใหม่ หากยังเปิดไม่ได้ กรุณาติดต่อผู้ดูแลระบบ' %></p>
     <div class="error-page__actions">
       <a href="/" class="btn">กลับไปดูสภาพโรงเรือน</a>
+      <% if (status !== 404) { %><a href="" class="btn btn--ghost">โหลดหน้านี้ใหม่</a><% } %>
     </div>
   </main>
+  <%- include('partials/footer') %>
 </body>
 </html>

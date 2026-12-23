@@ -534,6 +534,7 @@
   chart = window.DashboardChart ? window.DashboardChart.create({
     canvasId: 'history-chart',
     series: initialData.chartSeries || [],
+    thresholds: initialData.thresholds || {},
     bucketSeconds: initialData.chartBucketSeconds || 300
   }) : null;
 

@@ -225,8 +225,17 @@
   /* ── ป้ายสรุปสถานะโรงเรือน (ประโยคเดียวบนสุดของหน้า) ───────────────
      o = { hasData, stale, staleSeconds, values, status, co2DangerAt, mister }
      mister = { on, known, unreachable } จาก PlugView.brief()
-     คืน { tone: 'ok' | 'warn' | 'alert', title, text, tempCond, humidCond }
-     *หมายเหตุ: หน้าหลักสำหรับเกษตรกรจะแสดงแค่ว่าเป็นเหตุการณ์อะไร ไม่สั่งว่าให้ทำอะไร (คู่มือแก้ปัญหาอยู่ที่หน้า /monitoring)* */
+     คืน { tone: 'ok' | 'warn' | 'alert', title, text, tempCond, humidCond, helpTopic }
+     *หมายเหตุ: หน้าหลักสำหรับเกษตรกรจะแสดงแค่ว่าเป็นเหตุการณ์อะไร ไม่สั่งว่าให้ทำอะไร
+      วิธีแก้อยู่ที่ /faq#<helpTopic> (ชาวบ้าน) และ /monitoring (ช่าง)* */
+  // id ของข้อใน src/modules/dashboard/faq.js
+  var HELP_TOPIC = {
+    offline: 'offline',
+    tooWet: 'spray-stuck',
+    tooDry: 'too-dry',
+    air: 'hot-or-stuffy',
+    missing: 'old-data',
+  };
   var DEVICE = { mister: 'เครื่องพ่นน้ำ' };
   var METRIC_NAME = { co2: 'CO₂', temperature: 'อุณหภูมิ', humidity: 'ความชื้น' };
   var CLASSIFIED = ['normal', 'low', 'high'];
@@ -248,6 +257,15 @@
     };
   }
 
+  // มีหลายปัญหาพร้อมกันให้พาไปเรื่องที่รอไม่ได้ก่อน: น้ำแฉะ → สั่งปลั๊กไม่ได้ → แห้ง → ร้อน/เย็น/อับ → ค่าหาย
+  function helpTopicFor(p) {
+    if (p.humidity === 'high') return HELP_TOPIC.tooWet;
+    if (!p.plugKnown) return HELP_TOPIC.offline;
+    if (p.humidity === 'low') return HELP_TOPIC.tooDry;
+    if (p.co2 === 'high' || p.temperature === 'high' || p.temperature === 'low') return HELP_TOPIC.air;
+    return p.hasMissing ? HELP_TOPIC.missing : '';
+  }
+
   function summary(o) {
     var effVal = effectiveValues(o.values);
     var tCond = tempCondition(effVal.temperature, o.stale || !o.hasData);
@@ -260,6 +278,7 @@
         text: o.hasData ? 'แสดงข้อมูลล่าสุดที่ได้รับ' : 'ยังไม่มีข้อมูลจากโรงเรือน',
         tempCond: tCond,
         humidCond: hCond,
+        helpTopic: '',   // เน็ตหลุดอยู่ กดลิงก์ไปก็เปิดหน้าไม่ขึ้น
       };
     }
     if (!o.hasData) {
@@ -269,6 +288,7 @@
         text: 'รอรับข้อมูลจากระบบ',
         tempCond: tCond,
         humidCond: hCond,
+        helpTopic: HELP_TOPIC.offline,
       };
     }
     if (o.stale) {
@@ -278,6 +298,7 @@
         text: 'ตัวเลขด้านล่างเป็นค่าเก่าล่าสุดที่ได้รับ',
         tempCond: tCond,
         humidCond: hCond,
+        helpTopic: HELP_TOPIC.offline,
       };
     }
 
@@ -321,6 +342,14 @@
       problems.push('ยังไม่ได้รับค่า ' + joinThai(missing));
     }
 
+    var helpTopic = helpTopicFor({
+      co2: s.co2,
+      temperature: effTemp,
+      humidity: effHumidity,
+      plugKnown: !!(o.mister && o.mister.known),
+      hasMissing: missing.length > 0,
+    });
+
     if (problems.length === 0) {
       return {
         tone: tone,
@@ -328,6 +357,7 @@
         text: actions.join(' · '),
         tempCond: tCond,
         humidCond: hCond,
+        helpTopic: helpTopic,
       };
     }
 
@@ -338,6 +368,7 @@
       text: actions.join(' · '),
       tempCond: tCond,
       humidCond: hCond,
+      helpTopic: helpTopic,
     };
   }
 
@@ -346,6 +377,7 @@
     REASON: REASON,
     TARGET: TARGET,
     STATUS: STATUS,
+    HELP_TOPIC: HELP_TOPIC,
     tempCondition: tempCondition,
     humidityCondition: humidityCondition,
     mistDensity: mistDensity,

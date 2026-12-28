@@ -80,7 +80,10 @@ browser → dashboard → sensors / system public interfaces → EJS
 
 | URL | หน้าที่ |
 | --- | --- |
-| `/`, `/about`, `/logic` | สภาพโรงเรือน ข้อมูลฟาร์ม และคำอธิบายการควบคุม |
+| `/` | สภาพโรงเรือนล่าสุดและกราฟย้อนหลัง |
+| `/learn` | ความรู้เรื่องเห็ดนางฟ้าและค่าอากาศที่เหมาะสม |
+| `/faq` | ถาม-ตอบสำหรับคนดูแลโรงเรือน ไม่ใช้ศัพท์ช่าง |
+| `/monitoring` | สถานะอุปกรณ์และวิธีแก้ปัญหาสำหรับช่าง |
 | `POST /api/sensors/readings` | รับค่าจาก ESP32 |
 | `GET /api/sensors/latest`, `/api/sensors/history` | ค่าล่าสุดและประวัติ |
 | `GET /api/sensors/events` | SSE: `reading`, `control`, `actuator`, `plug` |
@@ -90,7 +93,21 @@ browser → dashboard → sensors / system public interfaces → EJS
 | `GET /healthz` | Health check |
 
 คำขอ `POST` สำหรับอุปกรณ์ต้องส่ง header `X-API-Key`
-ลิงก์เดิม `/dashboard` และ `/how-it-works` ยังคง redirect ถาวรตามเดิม
+ลิงก์เดิม `/dashboard`, `/about` ไปที่ `/` และ `/logic`, `/how-it-works` ไปที่ `/learn` แบบถาวร
+
+### การเปลี่ยนหน้า
+
+- ใช้ View Transitions ของเบราว์เซอร์ ไม่มี library เพิ่ม เบราว์เซอร์ที่ไม่รองรับจะเปลี่ยนหน้าแบบปกติ
+- ตัวเปิดใช้อยู่ใน `views/partials/head.ejs` ห้ามย้ายไป `style.css` ส่วนรูปแบบการเคลื่อนไหวอยู่ใน `style.css` หัวข้อ 14b
+- `public/js/page-nav.js` แสดงว่ากดติดแล้ว และขึ้นแถบความคืบหน้าเมื่อรอเกิน 150ms
+
+### หน้าถาม-ตอบ
+
+- เนื้อหาอยู่ที่ `src/modules/dashboard/faq.js` ตัวเลขเกณฑ์ดึงจาก `thresholds.js` และ `controlLogic.js`
+  ห้ามพิมพ์ตัวเลขซ้ำ และไม่ใช้ศัพท์ช่าง (มีเทสตรวจ)
+- เมื่อหน้าภาพรวมพบปัญหา จะมีลิงก์ไปคำตอบข้อที่ตรงกัน จับคู่ด้วย `HELP_TOPIC` ใน `public/js/labels.js`
+  ถ้าเปลี่ยน id ของข้อใดต้องแก้ทั้งสองที่
+- ตั้ง `CARETAKER_PHONE` เพื่อแสดงปุ่มโทรหาผู้ดูแลระบบ เบอร์นี้เห็นได้ทั่วไปบนเว็บ เว้นว่างไว้คือไม่แสดง
 
 ## เริ่มพัฒนา
 

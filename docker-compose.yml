@@ -26,6 +26,7 @@ services:
       LOG_LEVEL: "${LOG_LEVEL:-info}"
       FARM_ADDRESS: "${FARM_ADDRESS:-}"
       FARM_PHONE: "${FARM_PHONE:-}"
+      CARETAKER_PHONE: "${CARETAKER_PHONE:-}"
       FARM_LINE: "${FARM_LINE:-}"
       FARM_FACEBOOK_URL: "${FARM_FACEBOOK_URL:-}"
       FARM_MAP_URL: "${FARM_MAP_URL:-}"

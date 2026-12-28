@@ -103,12 +103,12 @@ test('health check and static brand assets are served', async () => {
   }
 });
 
-test('navbar keeps two farmer destinations, live status on every page, technician link in footer', async () => {
-  for (const [path, active] of [['/', '/'], ['/learn', '/learn'], ['/monitoring', null]]) {
+test('navbar keeps three farmer destinations, live status on every page, technician link in footer', async () => {
+  for (const [path, active] of [['/', '/'], ['/learn', '/learn'], ['/faq', '/faq'], ['/monitoring', null]]) {
     const { res, body } = await get(path);
     assert.equal(res.status, 200, path);
     const nav = body.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0];
-    assert.deepEqual([...nav.matchAll(/<a [^>]*?href="([^"]+)"/g)].map((m) => m[1]), ['/', '/learn'], path);
+    assert.deepEqual([...nav.matchAll(/<a [^>]*?href="([^"]+)"/g)].map((m) => m[1]), ['/', '/learn', '/faq'], path);
     if (active) assert.match(nav, new RegExp(`href="${active}" class="site-nav__link site-nav__link--active" aria-current="page"`), path);
     else assert.doesNotMatch(nav, /aria-current/, path);
     assert.doesNotMatch(body, /class="bottom-nav"/, path);
@@ -122,6 +122,16 @@ test('navbar keeps two farmer destinations, live status on every page, technicia
   }
   const { body } = await get('/learn');
   assert.match(body, /class="nav-status nav-status--nodata"|class="nav-status nav-status--(online|offline)"/);
+});
+
+test('every page confirms a tapped link and page motion is off for people who reduce motion', async () => {
+  for (const path of ['/', '/learn', '/faq', '/monitoring', '/no-such-page']) {
+    const { body } = await get(path);
+    assert.match(body, /<script src="\/js\/page-nav\.js\?v=[^"]+" defer><\/script>/, path);
+    assert.match(body, /<style>@view-transition \{ navigation: auto; \}<\/style>/, path);
+  }
+  const { body: css } = await get('/css/style.css');
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*::view-transition-group\(\*\)[^}]*animation: none !important/);
 });
 
 test('home shows the latest reading immediately after it is posted', async () => {

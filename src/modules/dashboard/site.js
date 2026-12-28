@@ -8,7 +8,10 @@ const config = require('../../shared/config');
 
 const env = (name) => (process.env[name] || '').trim();
 
+const telHref = (number) => (number ? `tel:${number.replace(/[^\d+]/g, '')}` : '');
+
 const phone = env('FARM_PHONE');
+const caretakerPhone = env('CARETAKER_PHONE');
 
 module.exports = {
   name: 'โรงเห็ดนางฟ้า',
@@ -23,7 +26,7 @@ module.exports = {
   contact: {
     address: env('FARM_ADDRESS'),
     phone,
-    phoneHref: phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : '',
+    phoneHref: telHref(phone),
     line: env('FARM_LINE'),
     lineHref: env('FARM_LINE')
       ? `https://line.me/ti/p/${encodeURIComponent(env('FARM_LINE'))}`
@@ -31,6 +34,8 @@ module.exports = {
     facebookUrl: env('FARM_FACEBOOK_URL'),
     mapUrl: env('FARM_MAP_URL'),
   },
+  // คนที่ให้โทรหาเมื่อระบบมีปัญหา (หน้า /faq) — แยกจากเบอร์ฟาร์มซึ่งไว้ให้ลูกค้าติดต่อ
+  caretaker: { phone: caretakerPhone, phoneHref: telHref(caretakerPhone) },
   // รายการผลผลิตที่หน้าแรกจะแสดง — เติมเมื่อมีข้อมูลจริง เช่น
   // { name: 'เห็ดนางฟ้าสด', note: 'เก็บสดทุกเช้า' }
   products: [],

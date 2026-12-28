@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<%- include('partials/head', { title: title }) %>
+</head>
+<body>
+  <%- include('partials/navbar') %>
+  <div class="page">
+
+    <main class="content learn-shell" id="main-content">
+
+      <header class="learn-header">
+        <div class="learn-header__text">
+          <h1 class="learn-header__title">ถาม-ตอบการใช้งาน</h1>
+          <p class="learn-header__sub">กดที่คำถามเพื่อดูคำตอบ</p>
+        </div>
+        <a href="/" class="btn learn-header__cta">ดูสภาพโรงเรือนตอนนี้</a>
+      </header>
+
+      <% sections.forEach(function (section) { %>
+      <section class="learn-section" aria-labelledby="<%= section.id %>">
+        <h2 class="learn-section__title" id="<%= section.id %>"><%= section.title %></h2>
+        <div class="faq-list">
+          <% section.topics.forEach(function (topic) { %>
+          <details class="faq-item research collapsible-panel" id="<%= topic.id %>">
+            <summary class="research__summary faq-item__summary">
+              <h3 class="faq-item__question"><%= topic.question %></h3>
+              <svg class="icon research__chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </summary>
+            <div class="research__body faq-item__body">
+              <div class="faq-answer"><%- include('partials/faq-answer', { topic: topic }) %></div>
+            </div>
+          </details>
+          <% }); %>
+        </div>
+      </section>
+      <% }); %>
+
+      <div class="learn-footer-cta">
+        <a href="/" class="btn">กลับไปดูสภาพโรงเรือนตอนนี้</a>
+      </div>
+
+    </main>
+
+  </div>
+  <%- include('partials/footer') %>
+  <script src="/js/collapsible.js?v=<%= assetVersion %>" defer></script>
+</body>
+</html>

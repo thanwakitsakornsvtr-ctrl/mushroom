@@ -20,6 +20,7 @@ module.exports = function createRuntime() {
     PLUG_STALE_SECONDS: '90',
     READING_BROADCAST_MS: '5000',
     FARM_ADDRESS: '', FARM_PHONE: '', FARM_LINE: '', FARM_FACEBOOK_URL: '', FARM_MAP_URL: '',
+    CARETAKER_PHONE: '',
   });
 
   let server;

@@ -48,6 +48,9 @@
 <link rel="preload" href="/vendor/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/css/fonts.css?v=<%= assetVersion %>" />
 
+<%# อยู่ในหน้าโดยตรง ไม่อยู่ใน style.css: ถ้าหน้าเปิดเร็ว Chrome ตรวจกฎนี้ก่อนไฟล์ CSS พร้อม แล้วยกเลิกการเคลื่อนไหวระหว่างหน้า %>
+<style>@view-transition { navigation: auto; }</style>
+
 <!-- Main stylesheet -->
 <link rel="stylesheet" href="/css/style.css?v=<%= assetVersion %>" />
 <%# ไม่มี JavaScript: drawer เมนูมือถือเปิดไม่ได้ → แสดงเมนูเป็นแถวใต้แถบบนแทน %>

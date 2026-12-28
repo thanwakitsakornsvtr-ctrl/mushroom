@@ -70,11 +70,21 @@
     };
   }
 
+  // ลิงก์ที่ชี้มาที่กล่อง (เช่น /faq#offline) ต้องเห็นคำตอบทันที ไม่ใช่กล่องที่ยังพับอยู่
+  function openLinkedPanel() {
+    var target = document.getElementById(location.hash.slice(1));
+    if (!target || !target.matches('details.collapsible-panel')) return;
+    target.open = true;
+    target.scrollIntoView();
+  }
+
   function initCollapsibles() {
     var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.querySelectorAll('details.collapsible-panel').forEach(function (details) {
       bindCollapsible(details, reducedMotion);
     });
+    openLinkedPanel();
+    window.addEventListener('hashchange', openLinkedPanel);
   }
 
   if (document.readyState === 'loading') {

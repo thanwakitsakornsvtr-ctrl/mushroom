@@ -5,6 +5,7 @@ const router = Router();
 
 router.get('/', controller.renderDashboard);
 router.get('/learn', controller.renderLearn);
+router.get('/faq', controller.renderFaq);
 router.get('/monitoring', controller.renderMonitoring);
 // redirect เส้นทางเดิมที่ไม่ได้ใช้งานกลับมาที่ / หรือ /learn
 router.get('/about', (req, res) => res.redirect(301, '/'));

@@ -33,6 +33,12 @@ test('the knowledge page still renders with a "no data" navbar while the databas
   assert.match(body, /nav-status--nodata/);
 });
 
+test('the FAQ stays available while the database is down, when people need it most', async () => {
+  const { res, body } = await get('/faq');
+  assert.equal(res.status, 200);
+  assert.match(body, /id="offline"/);
+});
+
 test('pages that need live data answer a friendly 500 page, APIs answer JSON 500 without leaking details', async () => {
   const page = await get('/', { accept: 'text/html' });
   assert.equal(page.res.status, 500);

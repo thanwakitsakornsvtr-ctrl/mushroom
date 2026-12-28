@@ -7,6 +7,7 @@ const labels = require('../../../public/js/labels');
 const { controlLogic } = systemService;
 const asyncHandler = require('../../shared/utils/asyncHandler');
 const site = require('./site');
+const buildFaq = require('./faq');
 const { safeLatest } = require('./navLocals');
 
 // จำนวนแถวในตาราง "ประวัติล่าสุด" (ฝั่ง browser ใช้ค่าเดียวกันตอนเพิ่มแถวสด)
@@ -87,4 +88,15 @@ const renderLearn = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { renderDashboard, renderLearn, renderMonitoring };
+// ไม่อ่านข้อมูลสด — หน้านี้ต้องเปิดได้แม้ฐานข้อมูลหรือกล่องควบคุมมีปัญหา
+const renderFaq = asyncHandler(async (req, res) => {
+  res.render('faq', {
+    title: 'ถาม-ตอบการใช้งาน',
+    description: 'คำตอบสั้นๆ สำหรับคนดูแลโรงเรือนเห็ด: หน้าจอขาดการติดต่อ เครื่องพ่นน้ำไม่หยุด อากาศแห้ง ไฟดับ และความหมายของคำบนหน้าจอ',
+    canonicalPath: '/faq',
+    activePage: 'faq',
+    sections: buildFaq({ thresholds, logic: controlLogic }),
+  });
+});
+
+module.exports = { renderDashboard, renderLearn, renderMonitoring, renderFaq };

@@ -1,6 +1,7 @@
 /* เมนูมือถือ (drawer สไลด์จากขวา ทับแถบบนทั้งหมด) + เงาใต้ header เมื่อเลื่อนหน้า
  *
- * - < 768px: nav เป็น drawer; ปิดได้ 4 ทาง = ปุ่ม ☰ (กลายเป็น X ลอยเหนือ drawer), backdrop, Esc, กดลิงก์เมนู
+ * - < 768px: nav เป็น drawer; ปิดได้ 3 ทาง = ปุ่ม ☰ (กลายเป็น X ลอยเหนือ drawer), backdrop, Esc
+ *   กดลิงก์แล้ว drawer ยังเปิดค้างให้เห็นว่ากดข้อไหน แล้วสไลด์ออกพร้อมหน้าใหม่ (::view-transition ใน style.css)
  * - ≥ 768px: nav เป็น rail ซ้าย / แถบบน → รีเซ็ตสถานะ drawer ทิ้งทั้งหมด
  * - ตอนเปิด: ล็อกการเลื่อนหน้า + inert เนื้อหาด้านหลัง; ตอนปิด: คืนโฟกัสให้ปุ่ม toggle
  */
@@ -38,9 +39,6 @@
 
   toggle.addEventListener('click', function () { apply(!isOpen, true); });
   backdrop.addEventListener('click', function () { apply(false, true); });
-  nav.addEventListener('click', function (e) {
-    if (e.target.closest('a')) apply(false, false);
-  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && isOpen) apply(false, true);
   });
@@ -48,7 +46,7 @@
   function onBreakpoint() { apply(false, false); }
   if (mobile.addEventListener) mobile.addEventListener('change', onBreakpoint);
   else mobile.addListener(onBreakpoint);
-  window.addEventListener('pageshow', function (e) { if (e.persisted) apply(false, false); });
+  window.addEventListener('pagehide', function () { apply(false, false); });   // กดย้อนกลับมาแล้วเมนูต้องปิดอยู่
   apply(false, false);
 
   // เงาบางๆ ใต้ header เมื่อเนื้อหาเลื่อนลอดใต้แถบ (บอกว่าแถบลอยอยู่เหนือเนื้อหา)

@@ -57,4 +57,4 @@ echo
 git status --short
 echo
 echo "ตรวจรายการข้างบน แล้ว commit ด้วย:  git add -A && git commit -m 'Tidy repo layout'"
-echo "ถ้า mushroom-esp32/ โผล่ในรายการ อย่า commit"
+echo "ถ้า secrets.h โผล่ในรายการ อย่า commit"

@@ -161,7 +161,8 @@ API key, HTTP response, SSE, หน้าเว็บ, rate limit และก�
 
 Repo นี้มีไฟล์ของ `mushroom-web` อยู่ที่ root โดยตรง
 เช่น `package.json`, `src/`, `views/` และ `public/`
-firmware ESP32 อยู่แยกจาก repo นี้ (โฟลเดอร์ `mushroom-esp32/` ในเครื่องถูกกันไว้ใน `.gitignore` เพราะมีรหัสผ่าน)
+firmware ESP32 อยู่ที่ `mushroom-esp32/esp32/` ก่อนอัปโหลดลงบอร์ดให้คัดลอก `secrets.example.h` เป็น `secrets.h` แล้วใส่ค่าจริง
+(`secrets.h` ถูกกันไว้ใน `.gitignore` เพราะมีรหัสผ่าน ห้าม commit)
 
 [GitHub Actions](.github/workflows/ci.yml) รันเมื่อ push, เปิด/อัปเดต pull request
 หรือสั่งรันเอง โดยติดตั้งจาก `package-lock.json` ด้วย `npm ci`

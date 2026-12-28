@@ -25,8 +25,8 @@ playwright-report/
 *.log
 npm-debug.log*
 
-# ESP32 firmware: contains WiFi, Tapo and device API credentials — keep out of this repo
-/mushroom-esp32/
+# ESP32 firmware: real WiFi, Tapo and device API credentials live only in secrets.h
+secrets.h
 
 # Manual generator: local tool, not part of the web app
 /manuals/

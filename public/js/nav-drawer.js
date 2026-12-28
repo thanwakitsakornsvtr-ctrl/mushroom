@@ -1,6 +1,6 @@
 /* เมนูมือถือ (drawer สไลด์จากขวา ทับแถบบนทั้งหมด) + เงาใต้ header เมื่อเลื่อนหน้า
  *
- * - < 768px: nav เป็น drawer; ปิดได้ 4 ทาง = ปุ่ม X ใน drawer, backdrop, Esc, กดลิงก์เมนู
+ * - < 768px: nav เป็น drawer; ปิดได้ 4 ทาง = ปุ่ม ☰ (กลายเป็น X ลอยเหนือ drawer), backdrop, Esc, กดลิงก์เมนู
  * - ≥ 768px: nav เป็น rail ซ้าย / แถบบน → รีเซ็ตสถานะ drawer ทิ้งทั้งหมด
  * - ตอนเปิด: ล็อกการเลื่อนหน้า + inert เนื้อหาด้านหลัง; ตอนปิด: คืนโฟกัสให้ปุ่ม toggle
  */
@@ -11,8 +11,7 @@
   var toggle = document.getElementById('nav-toggle');
   var nav = document.getElementById('site-nav');
   var backdrop = document.getElementById('nav-backdrop');
-  var closeBtn = document.getElementById('nav-close');
-  if (!header || !toggle || !nav || !backdrop || !closeBtn) return;
+  if (!header || !toggle || !nav || !backdrop) return;
 
   var mobile = window.matchMedia('(max-width: 767px)');
   var behind = document.querySelectorAll('.page, .site-footer');
@@ -38,7 +37,6 @@
   }
 
   toggle.addEventListener('click', function () { apply(!isOpen, true); });
-  closeBtn.addEventListener('click', function () { apply(false, true); });
   backdrop.addEventListener('click', function () { apply(false, true); });
   nav.addEventListener('click', function (e) {
     if (e.target.closest('a')) apply(false, false);

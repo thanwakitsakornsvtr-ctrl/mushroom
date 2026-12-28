@@ -41,9 +41,6 @@
     <nav class="site-nav" id="site-nav" aria-label="เมนูหลัก">
       <div class="site-nav__head">
         <span class="site-nav__title">เมนู</span>
-        <button type="button" class="nav-close" id="nav-close" aria-label="ปิดเมนู">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        </button>
       </div>
       <% _links.forEach(function (link) { var on = _active === link.key; %>
       <a href="<%= link.href %>" class="site-nav__link<%= on ? ' site-nav__link--active' : '' %>"<%- on ? ' aria-current="page"' : '' %>>

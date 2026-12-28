@@ -194,7 +194,10 @@
             g.stroke();
             g.setLineDash([]);
           }
-          drawLabel(c, 'เพดาน ' + t.normalMax.toLocaleString('en-US') + ' ' + m.unit + ' · เกินแล้วอากาศอับ ควรระบายอากาศ', 'rgba(138, 42, 16, 0.9)',
+          // ป้ายวาดบน canvas ตัดบรรทัดเองไม่ได้ — จอแคบ (มือถือ) ใช้ข้อความสั้น คำอธิบายเต็มยังอยู่ใน #chart-range เหนือกราฟ
+          var ceilText = 'เพดาน ' + t.normalMax.toLocaleString('en-US') + ' ' + m.unit;
+          var ceilLong = ceilText + ' · เกินแล้วอากาศอับ ควรระบายอากาศ';
+          drawLabel(c, g.measureText(ceilLong).width <= area.width - 16 ? ceilLong : ceilText, 'rgba(138, 42, 16, 0.9)',
             [{ y: Math.max(ceil, area.top), sides: ['below', 'above'] }]);
         } else {
           var topPx = y.getPixelForValue(t.normalMax);
@@ -256,7 +259,7 @@
         },
         scales: {
           x: {
-            ticks: { maxTicksLimit: 6, color: cFaint, font: { family: fontNum, size: 12 }, maxRotation: 0 },
+            ticks: { maxTicksLimit: 6, autoSkipPadding: 10, color: cFaint, font: { family: fontNum, size: 12 }, maxRotation: 0 },
             grid: { color: cBorder, drawBorder: false },
             border: { display: false }
           },

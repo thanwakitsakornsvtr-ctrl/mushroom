@@ -583,6 +583,7 @@ a { color: var(--color-forest-text); }
   transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
 }
 .metric-tab__dot {
+  flex: none;
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -627,7 +628,12 @@ a { color: var(--color-forest-text); }
 }
 @media (max-width: 480px) {
   .metric-tabs { width: 100%; }
-  .metric-tab { flex: 1 1 0; min-width: 0; padding: 0 8px; gap: 6px; }
+  /* แบ่งความกว้างตามความยาวข้อความ — แบ่งเท่ากันแล้ว "อากาศ (CO₂)" ล้นปุ่ม */
+  .metric-tab { flex: 1 1 auto; min-width: 0; padding: 0 4px; gap: 6px; }
+}
+@media (max-width: 360px) {
+  .metric-tabs { gap: 2px; padding: 2px; }
+  .metric-tab { font-size: var(--text-xs); gap: 4px; padding: 0 2px; }
 }
 
 .chart-wrap {
@@ -1034,6 +1040,8 @@ a { color: var(--color-forest-text); }
 :root {
   --rail-w: 80px;
   --header-h-m: 56px;
+  --drawer-motion: 300ms;                       /* drawer, ฉากหลัง และปุ่ม ☰↔X ขยับพร้อมกัน */
+  --drawer-ease: cubic-bezier(0.4, 0, 0.2, 1);  /* ออกตัวและหยุดนุ่มๆ */
   --nav-bg: #EADFCB;                   /* ทรายอุ่น เข้มกว่าพื้นหน้าเล็กน้อย ให้แถบมีตัวตนโดยไม่มืด */
   --nav-ink: var(--color-text);
   --nav-ink-strong: var(--color-text);
@@ -1229,6 +1237,7 @@ a { color: var(--color-forest-text); }
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: background-color var(--motion-fast) linear;
+    z-index: 96;             /* อยู่เหนือ drawer (95) — ปุ่มเดียวกันใช้ทั้งเปิดและปิด */
   }
   .nav-toggle:active { background: var(--nav-tint); }
   .nav-toggle__bars { position: absolute; left: 50%; top: 50%; width: 20px; height: 14px; transform: translate(-50%, -50%); }
@@ -1239,11 +1248,15 @@ a { color: var(--color-forest-text); }
     height: 2px;
     border-radius: 2px;
     background: currentColor;
-    transition: transform var(--motion-base) var(--motion-ease);
+    transition: transform var(--drawer-motion) var(--drawer-ease), opacity var(--drawer-motion) var(--drawer-ease);
   }
   .nav-toggle__bars span:nth-child(1) { top: 0; }
   .nav-toggle__bars span:nth-child(2) { top: 6px; }
   .nav-toggle__bars span:nth-child(3) { top: 12px; }
+  /* ☰ → X: ขีดบน/ล่างเลื่อนมารวมตรงกลางแล้วหมุนไขว้ ขีดกลางหดหาย */
+  html.nav-open .nav-toggle__bars span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  html.nav-open .nav-toggle__bars span:nth-child(2) { transform: scaleX(0); opacity: 0; }
+  html.nav-open .nav-toggle__bars span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
   .site-nav {
     position: fixed;
@@ -1264,38 +1277,19 @@ a { color: var(--color-forest-text); }
     box-shadow: var(--shadow-hover);
     transform: translateX(100%);
     visibility: hidden;
-    transition: transform var(--motion-base) var(--motion-ease), visibility 0s linear var(--motion-base);
+    transition: transform var(--drawer-motion) var(--drawer-ease), visibility 0s linear var(--drawer-motion);
   }
   html.nav-open .site-nav { transform: none; visibility: visible; transition-delay: 0s; }
 
   .site-nav__head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    flex: none;
     height: var(--header-h-m);
     margin-bottom: var(--space-1);
     border-bottom: 1px solid var(--nav-line);
   }
   .site-nav__title { font-size: var(--text-base); font-weight: 700; color: var(--nav-ink-strong); padding-left: var(--space-1); }
-  .nav-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--nav-ink);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--motion-fast) linear;
-  }
-  .nav-close .icon { transition: transform var(--motion-base) var(--motion-ease); }
-  .nav-close:active { background: var(--nav-tint); }
-  .nav-close:active .icon { transform: rotate(90deg); }
-
   .site-nav__link {
     justify-content: flex-start;
     gap: 12px;
@@ -1329,7 +1323,7 @@ a { color: var(--color-forest-text); }
     background: rgba(28, 16, 8, 0.45);
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--motion-base) linear, visibility 0s linear var(--motion-base);
+    transition: opacity var(--drawer-motion) var(--drawer-ease), visibility 0s linear var(--drawer-motion);
   }
   html.nav-open .nav-backdrop { opacity: 1; visibility: visible; transition-delay: 0s; }
   html.nav-open { overflow: hidden; }

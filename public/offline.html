@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th" data-reason="internet">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#EADFCB" />
+<meta name="robots" content="noindex" />
+<title>เชื่อมต่อไม่ได้ • โรงเห็ดนางฟ้า</title>
+<!-- หน้านี้ต้องเปิดได้โดยไม่มีเครือข่าย: ห้ามอ้างไฟล์ภายนอก และไม่ใช้ JavaScript (CSP ห้าม inline) -->
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px; background: #F5F0E8; color: #1C1008;
+    font-family: "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif; line-height: 1.6; text-align: center;
+  }
+  main {
+    width: 100%; max-width: 420px; padding: 32px 24px; background: #FDFAF5;
+    border: 1px solid rgba(139, 110, 72, 0.28); border-radius: 16px;
+  }
+  svg { width: 56px; height: 56px; padding: 12px; border-radius: 12px; background: #FBE9E4; color: #8A2A10; }
+  h1 { margin: 16px 0 8px; font-size: 1.375rem; }
+  p { margin: 0; color: #6B5540; }
+  a {
+    display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 24px;
+    border-radius: 12px; background: #2E7D52; color: #fff; font-weight: 600; text-decoration: none;
+  }
+  a:hover { background: #1F5E3C; }
+  a:focus-visible { outline: 3px solid #6B4226; outline-offset: 2px; }
+  a:active { opacity: 0.7; }
+  small { display: block; margin-top: 16px; color: #77614C; }
+  [data-reason="internet"] .case-server, [data-reason="server"] .case-internet { display: none; }
+</style>
+</head>
+<body>
+  <main role="alert">
+    <div class="case-internet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.1a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/>
+      </svg>
+      <h1>ไม่มีการเชื่อมต่ออินเทอร์เน็ต</h1>
+      <p>ตรวจสอบ Wi-Fi หรือเน็ตมือถือของเครื่องนี้ แล้วกดลองใหม่</p>
+    </div>
+    <div class="case-server">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 3h16v7H4zM4 14h16v7H4zM8 6.5h.01M8 17.5h.01"/>
+      </svg>
+      <h1>เซิร์ฟเวอร์มีปัญหา</h1>
+      <p>อินเทอร์เน็ตของคุณใช้ได้ แต่ระบบของโรงเรือนไม่ตอบ รอสักครู่แล้วกดลองใหม่ ถ้ายังไม่ได้ให้แจ้งผู้ดูแลระบบ</p>
+    </div>
+    <!-- href ว่าง = โหลด URL ที่กำลังเปิดอยู่อีกครั้ง -->
+    <a href="">ลองใหม่</a>
+    <small><!--checked-at--></small>
+  </main>
+</body>
+</html>

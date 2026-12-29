@@ -35,7 +35,8 @@ app.use(helmet({
       fontSrc: ["'self'"],
       workerSrc: ["'self'", 'blob:'],
       imgSrc: ["'self'", 'data:'],
-      connectSrc: ["'self'"],
+      // gstatic: public/sw.js ใช้เช็คว่าออกอินเทอร์เน็ตได้ไหมตอนเปิดหน้าไม่สำเร็จ
+      connectSrc: ["'self'", 'https://www.gstatic.com'],
       upgradeInsecureRequests: null,
     },
   },

@@ -55,7 +55,7 @@ test('GET /faq renders every topic in plain language with its own link target', 
   assert.match(body, /<h1[^>]*>ถาม-ตอบการใช้งาน<\/h1>/);
   assert.match(body, /rel="canonical" href="https:\/\/example\.test\/faq"/);
   for (const topic of topics(buildFaq({ thresholds, logic: controlLogic }))) {
-    assert.match(body, new RegExp(`<details[^>]*id="${topic.id}"`), topic.id);
+    assert.match(body, new RegExp(`<article[^>]*id="${topic.id}"`), topic.id);
   }
   assert.doesNotMatch(mainText(body), TECH_WORDS);
   assert.doesNotMatch(body.match(/<main[\s\S]*?<\/main>/)[0], /href="\/monitoring"/);

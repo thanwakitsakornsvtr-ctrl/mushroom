@@ -1,12 +1,13 @@
-<%# เนื้อคำตอบของ /faq — คำตอบหลักเด่นสุด แล้วแบ่งเป็นแถว "ป้าย | เนื้อหา" คั่นด้วยเส้น; รับ topic จาก faq.js %>
+<%# เนื้อคำตอบของ /faq — ความเข้มของกล่องบอกความสำคัญ: คำตอบหลัก (พื้นเข้ม) → คำเตือน (แดง) → สิ่งที่ต้องทำ (กล่องขาว)
+    → แจ้งผู้ดูแล (ส้ม) → ควรรู้ (พื้นจาง); รับ topic จาก faq.js %>
 <p class="faq-answer__lead"><%= topic.answer %></p>
 <% if (topic.warning) { %>
 <p class="faq-answer__warning"><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><span><strong>ระวังไฟดูด</strong> <%= topic.warning %></span></p>
 <% } %>
 <% if (topic.steps) { %>
-<div class="faq-row">
+<div class="faq-row faq-row--do">
   <h4 class="faq-row__label">ทำตามนี้</h4>
-  <ol class="faq-steps">
+  <ol class="faq-row__body faq-steps">
     <% topic.steps.forEach(function (step) { %>
     <li><%= step %></li>
     <% }); %>
@@ -14,9 +15,9 @@
 </div>
 <% } %>
 <% if (topic.cases) { %>
-<div class="faq-row">
+<div class="faq-row faq-row--do">
   <h4 class="faq-row__label"><%= topic.casesLabel %></h4>
-  <dl class="faq-cases">
+  <dl class="faq-row__body faq-cases">
     <% topic.cases.forEach(function (item) { %>
     <div class="faq-cases__item">
       <dt><% if (item.badge) { %><span class="status-badge status-badge--<%= item.badge %>"><%= item.when %></span><% } else { %><%= item.when %><% } %></dt>
@@ -26,21 +27,21 @@
   </dl>
 </div>
 <% } %>
-<% if (topic.note) { %>
-<div class="faq-row">
-  <h4 class="faq-row__label">ควรรู้</h4>
-  <p><%= topic.note %></p>
-</div>
-<% } %>
 <% if (topic.callWhen) { %>
-<div class="faq-row">
+<div class="faq-row faq-row--call">
   <h4 class="faq-row__label">แจ้งผู้ดูแลระบบเมื่อ</h4>
-  <div>
+  <div class="faq-row__body">
     <p><%= topic.callWhen %></p>
     <% if (site.caretaker.phone) { %>
     <a class="btn faq-row__call" href="<%= site.caretaker.phoneHref %>">โทร <%= site.caretaker.phone %></a>
     <% } %>
   </div>
+</div>
+<% } %>
+<% if (topic.note) { %>
+<div class="faq-row faq-row--note">
+  <h4 class="faq-row__label">ควรรู้</h4>
+  <p class="faq-row__body"><%= topic.note %></p>
 </div>
 <% } %>
 <% if (topic.link) { %>

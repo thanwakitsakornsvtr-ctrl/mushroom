@@ -243,20 +243,24 @@
 
   <!-- ── Minimal Legend: คำอธิบายสีสถานะและช่วงค่าใต้โมเดลโรงเรือน ── -->
   <div class="gh-legend" aria-label="คำอธิบายสีสถานะและช่วงค่าของโรงเรือน">
+    <%# แถวเรียงจากค่าต่ำไปสูงทั้งสองตาราง แถวพื้นเขียวคือช่วงที่เหมาะสม %>
     <div class="gh-legend__group">
-      <span class="gh-legend__label">ความชื้นสัมพัทธ์:</span>
-      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--good"></i><strong>ชื้นดี</strong> <em>80–95%</em></span>
-      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--warn"></i><strong>อากาศแห้ง</strong> <em>75–79.9%</em></span>
-      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--danger"></i><strong>แห้งเกินไป</strong> <em>&lt;75%</em></span>
-      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--cold"></i><strong>ชื้นเกินไป</strong> <em>&gt;95%</em></span>
+      <h3 class="gh-legend__label">ความชื้นสัมพัทธ์</h3>
+      <ul class="gh-legend__rows">
+        <li class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--danger" aria-hidden="true"></i><strong>แห้งเกินไป</strong> <em>&lt; 75%</em></li>
+        <li class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--warn" aria-hidden="true"></i><strong>อากาศแห้ง</strong> <em>75–79.9%</em></li>
+        <li class="gh-legend__item gh-legend__item--ideal"><i class="gh-legend__dot gh-legend__dot--good" aria-hidden="true"></i><strong>ชื้นดี</strong> <em>80–95%</em></li>
+        <li class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--cold" aria-hidden="true"></i><strong>ชื้นเกินไป</strong> <em>&gt; 95%</em></li>
+      </ul>
     </div>
-    <span class="gh-legend__sep" aria-hidden="true"></span>
     <div class="gh-legend__group">
-      <span class="gh-legend__label">อุณหภูมิ:</span>
-      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--cold"></i><strong>เย็นเกินไป</strong> <em>&lt;22°C</em></span>
-      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--good"></i><strong>เย็น / อุ่น (เหมาะสม)</strong> <em>22–28.9°C</em></span>
-      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--warn"></i><strong>ร้อน</strong> <em>29–30°C</em></span>
-      <span class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--danger"></i><strong>ร้อนเกินไป</strong> <em>&gt;30°C</em></span>
+      <h3 class="gh-legend__label">อุณหภูมิ</h3>
+      <ul class="gh-legend__rows">
+        <li class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--cold" aria-hidden="true"></i><strong>เย็นเกินไป</strong> <em>&lt; 22°C</em></li>
+        <li class="gh-legend__item gh-legend__item--ideal"><i class="gh-legend__dot gh-legend__dot--good" aria-hidden="true"></i><strong>เย็น / อุ่น (เหมาะสม)</strong> <em>22–28.9°C</em></li>
+        <li class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--warn" aria-hidden="true"></i><strong>ร้อน</strong> <em>29–30°C</em></li>
+        <li class="gh-legend__item"><i class="gh-legend__dot gh-legend__dot--danger" aria-hidden="true"></i><strong>ร้อนเกินไป</strong> <em>&gt; 30°C</em></li>
+      </ul>
     </div>
   </div>
 </section>

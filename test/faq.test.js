@@ -2,7 +2,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const runtime = require('./support/runtime')();
 const app = require('../src/app');
-const labels = require('../public/js/labels');
 const { thresholds } = require('../src/modules/sensors');
 const { controlLogic } = require('../src/modules/system');
 const buildFaq = require('../src/modules/dashboard/faq');
@@ -70,23 +69,4 @@ test('the caretaker phone number appears only when it has been set', async () =>
   } finally {
     app.locals.site.caretaker = caretaker;
   }
-});
-
-test('every problem the overview can report leads to an existing answer', () => {
-  const ids = new Set(topics(buildFaq({ thresholds, logic: controlLogic })).map((topic) => topic.id));
-  for (const topicId of Object.values(labels.HELP_TOPIC)) assert.ok(ids.has(topicId), topicId);
-});
-
-test('the overview links to the matching answer while there is a problem and hides the link otherwise', async () => {
-  const noData = await get('/');
-  assert.match(noData.body, /<a class="summary__help" data-role="help" href="\/faq#offline">/);
-
-  const { recordReading } = require('../src/modules/sensors');
-  const { recordPlugStatus } = require('../src/modules/system');
-  recordPlugStatus('mister', { state: 'off', reachable: true, error: null });
-  recordReading({ deviceId: 'faq-test', co2: 800, temperature: 27, humidity: 85, sht40Temperature: 27, sht40Humidity: 85 });
-  assert.match((await get('/')).body, /<a class="summary__help" data-role="help" href="\/faq" hidden>/);
-
-  recordReading({ deviceId: 'faq-test', co2: 800, temperature: 27, humidity: 70, sht40Temperature: 27, sht40Humidity: 70 });
-  assert.match((await get('/')).body, /data-role="help" href="\/faq#too-dry">/);
 });

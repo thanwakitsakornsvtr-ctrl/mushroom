@@ -91,27 +91,6 @@ test('summary prefers SHT40 humidity/temperature status for control alerts when 
   assert.doesNotMatch(result.text, /ควรตรวจ/);
 });
 
-test('the help topic follows the most urgent problem and is empty when nothing is wrong or the page is offline', () => {
-  const topicFor = (changes) => labels.summary({ ...normal, ...changes }).helpTopic;
-  const status = (changes) => ({ status: { ...normal.status, ...changes } });
-  const unreachable = { mister: { known: false, unreachable: true } };
-
-  assert.equal(topicFor({}), '');
-  assert.equal(topicFor({ connected: false }), '');
-  assert.equal(topicFor({ hasData: false }), 'offline');
-  assert.equal(topicFor({ stale: true, staleSeconds: 90 }), 'offline');
-  assert.equal(topicFor(unreachable), 'offline');
-  assert.equal(topicFor(status({ humidity: 'low' })), 'too-dry');
-  assert.equal(topicFor(status({ temperature: 'high' })), 'hot-or-stuffy');
-  assert.equal(topicFor(status({ temperature: 'low' })), 'hot-or-stuffy');
-  assert.equal(topicFor(status({ co2: 'high' })), 'hot-or-stuffy');
-  assert.equal(topicFor(status({ co2: 'unknown' })), 'old-data');
-
-  assert.equal(topicFor({ ...status({ humidity: 'high', co2: 'high' }), ...unreachable }), 'spray-stuck');
-  assert.equal(topicFor({ ...status({ humidity: 'low' }), ...unreachable }), 'offline');
-  assert.equal(topicFor(status({ humidity: 'low', temperature: 'high' })), 'too-dry');
-});
-
 test('plug reports identify the power outlet and omit troubleshooting instructions on main view', () => {
   const now = Date.now();
   const plug = { state: 'on', reachable: true, reportedAt: new Date(now).toISOString(), changedAt: new Date(now).toISOString() };

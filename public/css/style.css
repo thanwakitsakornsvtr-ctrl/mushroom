@@ -508,30 +508,6 @@ a { color: var(--color-forest-text); }
   color: var(--color-text);
 }
 
-/* ปุ่มสีตามระดับของกล่องสรุป — ขึ้นเฉพาะตอนมีปัญหา จึงต้องเห็นชัดว่ากดได้ */
-.summary__help {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin-top: 12px;
-  padding: 0 18px;
-  border-radius: var(--radius-md);
-  background: var(--color-alert-text);
-  color: #fff;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: none;
-  transition: filter var(--transition-fast), transform var(--transition-fast);
-}
-.summary--warn .summary__help { background: var(--color-high-text); }
-.summary__help .icon { flex: none; width: 18px; height: 18px; }
-.summary__help:active { transform: translateY(1px); }
-.summary__help[hidden] { display: none; }
-@media (hover: hover) and (pointer: fine) {
-  .summary__help:hover { filter: brightness(1.15); }
-}
-
 .summary__conditions {
   display: flex;
   flex-wrap: wrap;

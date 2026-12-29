@@ -129,11 +129,6 @@
     /* ตั้งเฉพาะตอนข้อความเปลี่ยน — กัน screen reader อ่านซ้ำทุก 5 วิ */
     if (title && title.textContent !== sum.title) title.textContent = sum.title;
     if (text && text.textContent !== sum.text) text.textContent = sum.text;
-    var help = summaryEl.querySelector('[data-role="help"]');
-    if (help) {
-      help.hidden = !sum.helpTopic;
-      if (sum.helpTopic) help.setAttribute('href', '/faq#' + sum.helpTopic);
-    }
 
     var tempCondEl = summaryEl.querySelector('[data-role="temp-condition"]');
     if (tempCondEl && sum.tempCond) {
